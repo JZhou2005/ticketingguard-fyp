@@ -21,11 +21,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $adminPassword = config('demo.admin_password');
+        $userPassword = config('demo.user_password');
+
+        if (app()->environment('production') && (blank($adminPassword) || blank($userPassword))) {
+            throw new \RuntimeException('DEMO_ADMIN_PASSWORD and DEMO_USER_PASSWORD must be configured before production seeding.');
+        }
+
+        $adminPassword = $adminPassword ?: 'Admin123!';
+        $userPassword = $userPassword ?: 'User123!';
+
         User::updateOrCreate(['email' => 'admin@fyp.test'], [
-            'name' => 'FYP Administrator', 'password' => Hash::make('Admin123!'), 'role' => 'admin', 'is_active' => true,
+            'name' => 'FYP Administrator', 'password' => Hash::make($adminPassword), 'role' => 'admin', 'is_active' => true,
         ]);
         User::updateOrCreate(['email' => 'user@fyp.test'], [
-            'name' => 'Demo User', 'password' => Hash::make('User123!'), 'role' => 'user', 'is_active' => true,
+            'name' => 'Demo User', 'password' => Hash::make($userPassword), 'role' => 'user', 'is_active' => true,
         ]);
 
         $venues = [
