@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\CartItem;
+use App\Models\CheckoutHold;
 use App\Models\Item;
 use App\Models\Order;
 use App\Models\SecurityChallenge;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Services\AuditLogger;
+use App\Services\CheckoutHoldService;
 use App\Services\SecurityChallengeManager;
 use App\Services\TicketPurchaseLimitService;
 use Illuminate\Http\RedirectResponse;
@@ -23,10 +25,12 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly SecurityChallengeManager $challengeManager,
         private readonly TicketPurchaseLimitService $purchaseLimits,
+        private readonly CheckoutHoldService $holds,
     ) {}
 
     public function store(Request $request): RedirectResponse
     {
+        $this->holds->releaseExpired();
         $paymentMethod = $request->input('payment_method')
             ?: $request->session()->get('pending_payment_method')
             ?: 'demo_gateway';
@@ -50,6 +54,12 @@ class CheckoutController extends Controller
             $assessmentId = $request->attributes->get('threat_assessment_id')
                 ?? ($adaptiveChallenge['assessment_id'] ?? null);
             $challenge = $this->challengeManager->issue($request, $assessmentId);
+            try {
+                $this->holds->reserve($request->user(), $challenge, $cartItems);
+            } catch (\Throwable $exception) {
+                $challenge->update(['expires_at' => now()]);
+                return redirect()->route('cart.index')->withErrors(['checkout' => $exception->getMessage()]);
+            }
 
             AuditLogger::record('challenge_issued', 'medium', 'Checkout was paused for a server-bound verification challenge.', [
                 'challenge_id' => $challenge->id,
@@ -58,6 +68,15 @@ class CheckoutController extends Controller
             ], $request);
 
             return redirect()->route('security.challenge.show', $challenge);
+        }
+
+        $hold = $completedChallenge
+            ? CheckoutHold::query()->where('challenge_id', $completedChallenge->id)
+                ->where('user_id', $request->user()->id)->where('status', 'pending')
+                ->where('expires_at', '>', now())->first()
+            : null;
+        if ($completedChallenge && ! $hold) {
+            return redirect()->route('cart.index')->withErrors(['checkout' => 'Your pending allocation expired. Start checkout again.']);
         }
 
         $order = Order::create([
@@ -70,16 +89,23 @@ class CheckoutController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($cartItems, $order, $request): void {
+            DB::transaction(function () use ($cartItems, $order, $request, $hold): void {
+                $lockedHold = $hold ? CheckoutHold::query()->lockForUpdate()->findOrFail($hold->id) : null;
+                if ($lockedHold && ($lockedHold->status !== 'pending' || $lockedHold->expires_at->isPast())) {
+                    throw new RuntimeException('Your pending allocation expired. Start checkout again.');
+                }
                 $total = 0;
                 $pendingByLimitGroup = [];
-                foreach ($cartItems as $cartItem) {
-                    $item = Item::query()->lockForUpdate()->findOrFail($cartItem->item_id);
+                $lines = $lockedHold?->lines ?? $cartItems->map(fn ($cartItem) => [
+                    'item_id' => $cartItem->item_id, 'quantity' => $cartItem->quantity,
+                ])->all();
+                foreach ($lines as $line) {
+                    $item = Item::query()->lockForUpdate()->findOrFail($line['item_id']);
                     if ($item->ticket_category_id) {
                         $category = TicketCategory::query()->lockForUpdate()->findOrFail($item->ticket_category_id);
                         $item->setRelation('ticketCategory', $category);
                     }
-                    if (! $item->is_active || $item->stock < $cartItem->quantity) {
+                    if (! $item->is_active || (! $lockedHold && $item->stock < $line['quantity'])) {
                         throw new RuntimeException("Insufficient stock for {$item->name}.");
                     }
 
@@ -87,21 +113,24 @@ class CheckoutController extends Controller
                     $pendingQuantity = $pendingByLimitGroup[$limitGroup] ?? 0;
                     $purchasedQuantity = $this->purchaseLimits->purchasedQuantity($request->user(), $item);
                     $purchaseLimit = $this->purchaseLimits->limitFor($item);
-                    if ($purchasedQuantity + $pendingQuantity + $cartItem->quantity > $purchaseLimit) {
+                    if ($purchasedQuantity + ($lockedHold ? 0 : $this->purchaseLimits->heldQuantity($request->user(), $item)) + $pendingQuantity + $line['quantity'] > $purchaseLimit) {
                         throw new RuntimeException($this->purchaseLimits->message($item));
                     }
-                    $pendingByLimitGroup[$limitGroup] = $pendingQuantity + $cartItem->quantity;
+                    $pendingByLimitGroup[$limitGroup] = $pendingQuantity + $line['quantity'];
 
-                    $subtotal = (float) $item->price * $cartItem->quantity;
-                    $item->decrement('stock', $cartItem->quantity);
+                    $unitPrice = $lockedHold ? (float) $line['unit_price'] : (float) $item->price;
+                    $subtotal = $unitPrice * $line['quantity'];
+                    if (! $lockedHold) {
+                        $item->decrement('stock', $line['quantity']);
+                    }
                     $orderItem = $order->items()->create([
                         'item_id' => $item->id,
                         'item_name' => $item->name,
-                        'unit_price' => $item->price,
-                        'quantity' => $cartItem->quantity,
+                        'unit_price' => $unitPrice,
+                        'quantity' => $line['quantity'],
                         'subtotal' => $subtotal,
                     ]);
-                    for ($ticketNumber = 0; $ticketNumber < $cartItem->quantity; $ticketNumber++) {
+                    for ($ticketNumber = 0; $ticketNumber < $line['quantity']; $ticketNumber++) {
                         $ticketId = (string) Str::uuid();
                         Ticket::create([
                             'id' => $ticketId,
@@ -115,6 +144,7 @@ class CheckoutController extends Controller
                     $total += $subtotal;
                 }
                 $order->update(['total' => $total, 'status' => 'completed']);
+                $lockedHold?->update(['status' => 'completed']);
                 CartItem::query()->where('user_id', $request->user()->id)->delete();
             }, 3);
 
@@ -129,6 +159,9 @@ class CheckoutController extends Controller
 
             return redirect()->route('checkout.success', $order);
         } catch (\Throwable $exception) {
+            if ($hold) {
+                $this->holds->release($hold->id);
+            }
             $order->update(['status' => 'rolled_back', 'failure_reason' => $exception->getMessage()]);
             AuditLogger::record('transaction_rollback', 'high', 'Checkout was rolled back and inventory remained unchanged.', [
                 'order_reference' => $order->reference,

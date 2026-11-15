@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CartItem;
+use App\Models\CheckoutHold;
 use App\Models\Item;
 use App\Services\AuditLogger;
+use App\Services\CheckoutHoldService;
 use App\Services\TicketPurchaseLimitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,10 +14,11 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits) {}
+    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits, private readonly CheckoutHoldService $holds) {}
 
     public function index(Request $request): View
     {
+        $this->holds->releaseExpired();
         $cartItems = $request->user()->cartItems()->with('item.ticketCategory.event.venue')->get();
         $limits = $cartItems->mapWithKeys(function (CartItem $cartItem) use ($request): array {
             $cartItem->item->loadMissing('ticketCategory');
@@ -30,11 +33,16 @@ class CartController extends Controller
             'cartItems' => $cartItems,
             'limits' => $limits,
             'total' => $cartItems->sum(fn (CartItem $cartItem) => $cartItem->quantity * (float) $cartItem->item->price),
+            'pendingHold' => CheckoutHold::query()->where('user_id', $request->user()->id)
+                ->where('status', 'pending')->where('expires_at', '>', now())->first(),
         ]);
     }
 
     public function store(Request $request, Item $item): RedirectResponse
     {
+        if ($this->hasPendingHold($request)) {
+            return redirect()->route('pending.index')->withErrors(['cart' => 'Finish or release your pending allocation before changing the cart.']);
+        }
         abort_unless($item->is_active, 404);
         $item->loadMissing('ticketCategory');
         $limit = $this->purchaseLimits->limitFor($item);
@@ -64,6 +72,9 @@ class CartController extends Controller
 
     public function update(Request $request, CartItem $cartItem): RedirectResponse
     {
+        if ($this->hasPendingHold($request)) {
+            return redirect()->route('pending.index')->withErrors(['cart' => 'Finish or release your pending allocation before changing the cart.']);
+        }
         abort_unless($cartItem->user_id === $request->user()->id, 403);
         $cartItem->loadMissing('item.ticketCategory');
         $limit = $this->purchaseLimits->limitFor($cartItem->item);
@@ -78,8 +89,18 @@ class CartController extends Controller
 
     public function destroy(Request $request, CartItem $cartItem): RedirectResponse
     {
+        if ($this->hasPendingHold($request)) {
+            return redirect()->route('pending.index')->withErrors(['cart' => 'Finish or release your pending allocation before changing the cart.']);
+        }
         abort_unless($cartItem->user_id === $request->user()->id, 403);
         $cartItem->delete();
         return back()->with('success', 'Item removed from the cart.');
+    }
+
+    private function hasPendingHold(Request $request): bool
+    {
+        $this->holds->releaseExpired();
+        return CheckoutHold::query()->where('user_id', $request->user()->id)
+            ->where('status', 'pending')->where('expires_at', '>', now())->exists();
     }
 }

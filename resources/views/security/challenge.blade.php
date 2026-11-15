@@ -12,23 +12,16 @@
              data-csrf="{{ csrf_token() }}"
              data-nonce="{{ $nonce }}"
              data-target-x="{{ $challenge->target_x }}"
-             data-target-y="{{ $challenge->target_y }}"></div>
+             data-target-y="{{ $challenge->target_y }}"
+             data-expires-at="{{ $challenge->expires_at->toIso8601String() }}"
+             data-hold-expires-at="{{ $hold->expires_at->toIso8601String() }}"
+             data-pending-url="{{ route('pending.index') }}"></div>
         <div id="challenge-game" class="challenge-game" aria-label="Drag the VIP pass into the scanner"></div>
-        <div id="challenge-status" class="challenge-status" role="status">Challenge expires {{ $challenge->expires_at->diffForHumans() }}.</div>
-        <p class="challenge-exit"><a href="{{ route('cart.index') }}">Return to cart and request a fresh challenge</a></p>
+        <div id="challenge-status" class="challenge-status" role="status">Drag the pass into the scanner before this attempt expires.</div>
+        <p class="challenge-countdown"><span>Verification attempt <strong id="challenge-timer">--:--</strong></span><span>Ticket hold <strong id="hold-timer">--:--</strong></span></p>
+        <p class="challenge-exit"><a href="{{ route('pending.index') }}">Back to pending tickets</a></p>
         <noscript><div class="alert danger">JavaScript is required for this demonstration challenge.</div></noscript>
     </section>
-    <aside class="info-card">
-        <p class="eyebrow">WHY THIS IS SAFER</p>
-        <h2>Server-bound proof</h2>
-        <ol>
-            <li>The challenge belongs to your user, session and IP.</li>
-            <li>A one-time nonce prevents an old result being replayed.</li>
-            <li>The server checks the target, expiry and movement summary.</li>
-            <li>The proof is consumed after one completed checkout.</li>
-        </ol>
-        <p class="muted-light">A failed challenge increases audit visibility but does not permanently blacklist a shared IP after one mistake.</p>
-    </aside>
 </div>
 
 <dialog id="challenge-complete-dialog" class="challenge-complete-dialog" aria-labelledby="challenge-complete-title">

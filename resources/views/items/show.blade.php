@@ -18,18 +18,33 @@
             <select id="allocation-switcher" aria-label="Choose ticket category">
                 @foreach($eventItems as $eventItem)
                     <option value="{{ route('items.show', $eventItem) }}" @selected($eventItem->is($item))>
-                        {{ $eventItem->ticketCategory->name }} · RM {{ number_format($eventItem->price, 2) }}
+                        {{ $eventItem->ticketCategory->name }} · RM {{ number_format($eventItem->price, 2) }} · {{ number_format($eventItem->stock) }} left
                     </option>
                 @endforeach
             </select>
         </div>
 
-        <div class="allocation-event-image">
-            <img src="{{ $event->image_url }}" alt="Concert atmosphere for {{ $event->title }}">
+        <div class="event-summary-strip">
+            <img src="{{ $event->image_url }}" alt="">
+            <div><h1>{{ $event->title }}</h1><p class="allocation-meta">{{ $event->starts_at->format('D, d M Y · H:i') }}<br>{{ $event->venue->name }} · {{ $event->venue->location }}</p></div>
         </div>
-
-        <h1>{{ $event->title }}</h1>
-        <p class="allocation-meta"><strong>Venue:</strong> {{ $event->venue->name }}, {{ $event->venue->location }}<br><strong>Date & time:</strong> {{ $event->starts_at->format('d M Y, H:i') }}</p>
+        @if(str_contains(strtolower($event->venue->name.' '.$event->venue->location), 'bukit jalil'))
+            @include('items.stadium-map', ['eventItems' => $eventItems, 'item' => $item])
+        @else
+        <div class="seat-map" aria-label="Illustrative ticket tier guide">
+            <div class="map-stage">STAGE</div>
+            <div class="map-sections">
+                @foreach($eventItems as $eventItem)
+                    <a href="{{ route('items.show', $eventItem) }}" class="map-section {{ $eventItem->is($item) ? 'selected' : '' }}" @if($eventItem->is($item)) aria-current="true" @endif>
+                        <span>{{ $eventItem->ticketCategory->name }}</span>
+                        <strong>RM {{ number_format($eventItem->price, 2) }}</strong>
+                        <small>{{ $eventItem->stock > 0 ? number_format($eventItem->stock).' tickets left' : 'Sold out' }}</small>
+                    </a>
+                @endforeach
+            </div>
+            <small>Illustrative tier guide · not a reserved-seat map</small>
+        </div>
+        @endif
 
         <div class="telemetry-block">
             <h2>Live behavioural telemetry stream</h2>
@@ -55,20 +70,25 @@
             <label>Email address<input type="email" value="{{ auth()->user()->email }}" readonly></label>
         </div>
 
-        <label class="allocation-select-label">Select ticket category / seating tier
-            <select id="allocation-selector">
-                @foreach($eventItems as $eventItem)
-                    <option value="{{ route('items.show', $eventItem) }}" @selected($eventItem->is($item))>
-                        {{ $eventItem->ticketCategory->name }} — RM {{ number_format($eventItem->price, 2) }} ({{ $eventItem->stock }} remaining)
-                    </option>
-                @endforeach
-            </select>
-        </label>
+        <div class="tier-list-heading"><h3>Choose your ticket tier</h3><span>Live category availability</span></div>
+        <div class="tier-list" aria-label="Ticket tiers and inclusions">
+            @foreach($eventItems as $eventItem)
+                <a class="tier-option {{ $eventItem->is($item) ? 'selected' : '' }}" href="{{ route('items.show', $eventItem) }}" @if($eventItem->is($item)) aria-current="true" @endif>
+                    <div class="tier-option-top">
+                        <div><strong>{{ $eventItem->ticketCategory->name }}</strong><small>{{ $event->venue->name }}</small></div>
+                        <b>RM {{ number_format($eventItem->price, 2) }}</b>
+                    </div>
+                    <span class="tier-stock {{ $eventItem->stock < 20 ? 'low' : '' }}">{{ $eventItem->stock > 0 ? number_format($eventItem->stock).' tickets left' : 'Sold out' }}</span>
+                    <ul class="tier-benefits">
+                        @foreach($eventItem->ticketCategory->displayInclusions() as $inclusion)<li>{{ $inclusion }}</li>@endforeach
+                    </ul>
+                </a>
+            @endforeach
+        </div>
+        <p class="tier-clarification">These are FYP demonstration inclusions, not organizer-promised extras. This prototype does not assign an individual seat or row.</p>
 
         <div class="selected-allocation-summary">
-            <div><span>Selected allocation</span><strong>{{ $item->ticketCategory->name }}</strong></div>
-            <div><span>Price per ticket</span><strong>RM {{ number_format($item->price, 2) }}</strong></div>
-            <div><span>Available quota</span><strong>{{ number_format($item->stock) }}</strong></div>
+            <div><span>Tickets remaining in this tier</span><strong>{{ number_format($item->stock) }}</strong></div>
             <div><span>Account allowance</span><strong>{{ $item->remaining_purchase_allowance }} / {{ $item->purchase_limit }}</strong></div>
         </div>
 
@@ -83,7 +103,7 @@
                 <input type="number" name="quantity" min="1" max="{{ max(1, $maxSelectable) }}" value="1" @disabled($maxSelectable === 0)>
             </label>
             <button class="button accent" type="submit" @disabled($maxSelectable === 0)>
-                {{ $maxSelectable > 0 ? 'Add selection & continue to cart' : 'Account limit reached' }}
+                {{ $maxSelectable > 0 ? 'Add selection & continue to cart' : ($item->stock === 0 ? 'Sold out' : 'Account limit reached') }}
             </button>
         </form>
 
@@ -98,7 +118,7 @@
 @push('scripts')
 <script src="{{ asset('js/telemetry.js') }}?v={{ filemtime(public_path('js/telemetry.js')) }}"></script>
 <script>
-    ['allocation-switcher', 'allocation-selector'].forEach(function (id) {
+    ['allocation-switcher'].forEach(function (id) {
         const selector = document.getElementById(id);
         if (selector) selector.addEventListener('change', function () { window.location.assign(this.value); });
     });

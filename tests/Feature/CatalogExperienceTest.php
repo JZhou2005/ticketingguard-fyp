@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Item;
+use App\Models\Event;
+use App\Models\TicketCategory;
+use App\Models\Venue;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -66,5 +69,52 @@ class CatalogExperienceTest extends TestCase
             'item_id' => $item->id,
             'quantity' => 2,
         ]);
+    }
+
+    public function test_event_page_shows_remaining_tickets_and_honest_tier_inclusions(): void
+    {
+        $user = User::factory()->create();
+        $venue = Venue::create(['name' => 'Demo Arena', 'location' => 'Kuala Lumpur']);
+        $event = Event::create(['venue_id' => $venue->id, 'title' => 'Demo Concert',
+            'starts_at' => now()->addMonth(), 'status' => 'on_sale']);
+        $category = TicketCategory::create(['event_id' => $event->id,
+            'name' => 'VIP Standing Experience', 'purchase_limit' => 4]);
+        $item = Item::create(['ticket_category_id' => $category->id,
+            'name' => 'Demo VIP Ticket', 'price' => 200, 'stock' => 7, 'is_active' => true]);
+
+        $this->actingAs($user)->get(route('items.show', $item))
+            ->assertOk()
+            ->assertSee('7 tickets left')
+            ->assertSee('Admission to this VIP ticket category')
+            ->assertSee('One digital QR e-ticket per purchased ticket')
+            ->assertSee('does not assign an individual seat or row');
+    }
+
+    public function test_bukit_jalil_event_uses_selectable_stadium_map_with_real_tier_counts(): void
+    {
+        $user = User::factory()->create();
+        $venue = Venue::create(['name' => 'TM Stadium Nasional', 'location' => 'Bukit Jalil, Kuala Lumpur']);
+        $event = Event::create(['venue_id' => $venue->id, 'title' => 'Stadium Demo',
+            'starts_at' => now()->addMonth(), 'status' => 'on_sale']);
+        $items = [];
+        foreach ([
+            ['VIP Package', 1200, 11],
+            ['CAT 1 Reserved Seating', 900, 22],
+            ['CAT 3 Reserved Seating', 600, 33],
+            ['CAT 5 Upper Tier', 300, 44],
+        ] as [$name, $price, $stock]) {
+            $category = TicketCategory::create(['event_id' => $event->id,
+                'name' => $name, 'purchase_limit' => 4]);
+            $items[] = Item::create(['ticket_category_id' => $category->id,
+                'name' => $name, 'price' => $price, 'stock' => $stock, 'is_active' => true]);
+        }
+
+        $this->actingAs($user)->get(route('items.show', $items[0]))
+            ->assertOk()
+            ->assertSee('BUKIT JALIL')
+            ->assertSee('stadium-seat-map')
+            ->assertSee('11 tickets left')
+            ->assertSee('44 left')
+            ->assertSee('not assigned by this FYP prototype');
     }
 }

@@ -13,7 +13,45 @@ class SecuritySettingController extends Controller
 {
     public function index(): View
     {
-        return view('admin.settings', ['settings' => SecuritySetting::orderBy('id')->get()]);
+        $settings = SecuritySetting::orderBy('id')->get();
+        $groups = [
+            [
+                'id' => 'login',
+                'title' => 'Account & login protection',
+                'description' => 'Control failed sign-ins and the period used to count them.',
+                'keys' => ['failed_login_limit', 'login_attempt_limit', 'login_window_minutes'],
+            ],
+            [
+                'id' => 'traffic',
+                'title' => 'Request traffic & blocking',
+                'description' => 'Set request caps and how repeated violations become temporary IP blocks.',
+                'keys' => ['general_request_limit', 'checkout_request_limit', 'blacklist_after_rate_limits', 'blacklist_duration_minutes'],
+            ],
+            [
+                'id' => 'risk',
+                'title' => 'Adaptive risk decisions',
+                'description' => 'Decide when suspicious behaviour is monitored, challenged or blocked.',
+                'keys' => ['risk_monitor_threshold', 'risk_throttle_threshold', 'risk_challenge_threshold', 'risk_block_threshold'],
+            ],
+        ];
+
+        $knownKeys = collect($groups)->flatMap(fn (array $group) => $group['keys']);
+        $otherKeys = $settings->pluck('key')->diff($knownKeys)->values()->all();
+        if ($otherKeys !== []) {
+            $groups[] = [
+                'id' => 'other',
+                'title' => 'Other controls',
+                'description' => 'Additional security settings configured for this installation.',
+                'keys' => $otherKeys,
+            ];
+        }
+
+        $groupedSettings = collect($groups)->map(function (array $group) use ($settings): array {
+            $group['settings'] = $settings->whereIn('key', $group['keys'])->values();
+            return $group;
+        });
+
+        return view('admin.settings', compact('groupedSettings'));
     }
 
     public function update(Request $request): RedirectResponse

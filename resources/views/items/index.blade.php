@@ -1,12 +1,29 @@
 @extends('layouts.app')
-@section('title', 'Live Concerts & World Tours')
+@section('title', 'Explore Concerts & World Tours')
 @section('body-class', 'ticketing-theme catalog-page')
 @section('content')
 <section class="concert-hero catalog-hero">
     <div class="concert-hero-content">
         <span class="hero-kicker">PROTECTED CONCERT ALLOCATION PORTAL</span>
-        <h1>Live Concerts & World Tours</h1>
-        <p>Welcome, {{ auth()->user()->name }}. Every allocation is protected by account limits, behavioural risk evaluation and transactional inventory locking.</p>
+        <h1>Concert tickets, fairly allocated.</h1>
+        <p>Find your next live show. Explore dates and seating tiers, then check out through our protected ticket gateway.</p>
+    </div>
+</section>
+
+<section class="performer-section" aria-labelledby="performer-heading">
+    <div class="performer-heading"><div><p class="eyebrow">DISCOVER LIVE MUSIC</p><h2 id="performer-heading">Featured performers</h2></div><span>{{ $events->count() }} upcoming tours</span></div>
+    <div class="performer-strip">
+        @foreach($events->take(5) as $featured)
+            @php
+                $featuredItem = $featured->ticketCategories->pluck('item')
+                    ->filter(fn ($candidate) => $candidate?->is_active && $candidate->stock > 0)
+                    ->sortBy('price')->first();
+            @endphp
+            <a class="performer-card" href="{{ $featuredItem ? route('items.show', $featuredItem) : route('items.index', ['sale' => 'presale']) }}">
+                <img src="{{ $featured->image_url }}" alt="" loading="lazy">
+                <span><strong>{{ $featured->title }}</strong><small>{{ $featured->starts_at->format('d M Y') }} · {{ $featured->venue->name }}</small></span>
+            </a>
+        @endforeach
     </div>
 </section>
 
@@ -19,7 +36,7 @@
     </nav>
 </div>
 
-<section class="event-card-grid">
+<section class="event-card-grid" aria-label="Available concerts">
 @forelse($events as $event)
     @php
         $eventItems = $event->ticketCategories->pluck('item')->filter();

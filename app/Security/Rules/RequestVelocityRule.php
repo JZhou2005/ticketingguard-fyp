@@ -3,6 +3,7 @@
 namespace App\Security\Rules;
 
 use App\Models\RequestLog;
+use App\Models\BlacklistedIp;
 use App\Models\SecuritySetting;
 use App\Security\Contracts\ThreatSignalRule;
 use Illuminate\Http\Request;
@@ -20,6 +21,8 @@ class RequestVelocityRule implements ThreatSignalRule
         if ($endpointOnly) {
             $query->where('endpoint', $request->path());
         }
+        $resetId = BlacklistedIp::query()->where('ip_address', $request->ip())->value('login_request_reset_id');
+        if ($resetId) $query->where('id', '>', $resetId);
 
         $count = $query->count();
         $ratio = $limit > 0 ? $count / $limit : 0;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BlacklistedIp;
 use App\Services\AuditLogger;
+use App\Services\IpAccessRestorer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,12 +39,9 @@ class BlacklistController extends Controller
         return back()->with('success', 'IP address added to the blacklist.');
     }
 
-    public function destroy(Request $request, BlacklistedIp $blacklistedIp): RedirectResponse
+    public function destroy(Request $request, BlacklistedIp $blacklistedIp, IpAccessRestorer $restorer): RedirectResponse
     {
-        $blacklistedIp->update(['is_active' => false, 'ends_at' => now()]);
-        AuditLogger::record('blacklist_removed', 'medium', 'Administrator deactivated a blacklist entry.', [
-            'target_ip' => $blacklistedIp->ip_address,
-        ], $request);
-        return back()->with('success', 'Blacklist entry deactivated.');
+        $restorer->restore($blacklistedIp, 'admin', $request);
+        return back()->with('success', 'Access restored for this IP. New failed logins will start a fresh attempt count.');
     }
 }

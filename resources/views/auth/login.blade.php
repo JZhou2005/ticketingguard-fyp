@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Log in')
 @section('content')
-<div class="auth-wrap">
+<div class="auth-wrap auth-wrap-single">
     <section class="form-card">
         <p class="eyebrow">AUTHENTICATED ACCESS</p><h1>Welcome back</h1>
         <p class="muted">Each attempt is checked against the blacklist and recorded for velocity analysis.</p>
@@ -12,6 +12,5 @@
         </form>
         <p class="form-foot">No account? <a href="{{ route('register') }}">Register here</a></p>
     </section>
-    <aside class="info-card"><h3>Behind this form</h3><ol><li>IP blacklist lookup</li><li>Input validation</li><li>Bcrypt hash verification</li><li>Session ID regeneration</li><li>Forensic event recording</li></ol></aside>
 </div>
 @endsection

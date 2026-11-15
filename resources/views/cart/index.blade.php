@@ -10,6 +10,9 @@
 @if($cartItems->isEmpty())
     <section class="section-card empty-state dark-empty-state"><h2>Your cart is empty</h2><p>Choose a live tour and ticket tier to begin the protected checkout demonstration.</p><a class="button accent" href="{{ route('items.index') }}">Browse world tours</a></section>
 @else
+@if($pendingHold)
+    <div class="alert info"><strong>Tickets are pending verification.</strong> Your selection is held until {{ $pendingHold->expires_at->format('H:i') }}. <a href="{{ route('pending.index') }}">Continue or release the pending allocation</a>.</div>
+@endif
 <div class="protected-checkout-layout">
     <section class="cart-review-panel">
         <div class="panel-heading"><span>01</span><div><p class="eyebrow">YOUR ALLOCATIONS</p><h2>Selected tickets</h2></div></div>
@@ -24,13 +27,13 @@
                     <span>RM {{ number_format($cartItem->item->price, 2) }} each · {{ number_format($cartItem->item->stock) }} quota remaining</span>
                     <span>Account limit {{ $itemLimit['limit'] }} · {{ $itemLimit['purchased'] }} previously purchased</span>
                 </div>
-                <form class="cart-quantity-form" action="{{ route('cart.update', $cartItem) }}" method="POST">
+                @unless($pendingHold)<form class="cart-quantity-form" action="{{ route('cart.update', $cartItem) }}" method="POST">
                     @csrf @method('PATCH')
                     <label>Qty<input type="number" name="quantity" min="1" max="{{ max(1, min($cartItem->item->stock, $itemLimit['remaining'])) }}" value="{{ $cartItem->quantity }}"></label>
                     <button class="link-button" type="submit">Update</button>
-                </form>
+                </form>@endunless
                 <div class="cart-line-total">RM {{ number_format($cartItem->quantity * $cartItem->item->price, 2) }}</div>
-                <form action="{{ route('cart.destroy', $cartItem) }}" method="POST">@csrf @method('DELETE')<button class="link-button danger-text" type="submit">Remove</button></form>
+                @unless($pendingHold)<form action="{{ route('cart.destroy', $cartItem) }}" method="POST">@csrf @method('DELETE')<button class="link-button danger-text" type="submit">Remove</button></form>@endunless
             </article>
         @endforeach
         </div>
@@ -53,6 +56,7 @@
             <label>Email address<input type="email" value="{{ auth()->user()->email }}" readonly></label>
         </div>
 
+        @if($pendingHold)<a class="button accent" href="{{ route('pending.index') }}">Continue pending verification</a>@else
         <form id="checkout-form" action="{{ route('checkout.process') }}" method="POST" class="protected-checkout-form">
             @csrf
             <input type="hidden" name="telemetry_payload" id="telemetry-payload" value="">
@@ -91,6 +95,7 @@
             <button class="button accent checkout-submit" type="submit">Proceed to payment & issue e-ticket</button>
             <p class="payment-disclaimer">FYP simulation only. The selected method is recorded with the order, but no real financial transaction occurs.</p>
         </form>
+        @endif
     </section>
 </div>
 @endif

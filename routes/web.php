@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\AdminAlertController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\BlacklistController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SecuritySettingController;
@@ -8,9 +10,11 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\TicketLimitController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\AccessRecoveryController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PendingCheckoutController;
 use App\Http\Controllers\SecurityChallengeController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'home')->name('home');
 Route::get('/tickets/verify/{ticket}/{hash}', [TicketController::class, 'verify'])->name('tickets.verify');
 Route::get('/relogin', [LoginController::class, 'relogin'])->name('relogin');
+Route::get('/access-help', [AccessRecoveryController::class, 'create'])->name('access-help');
+Route::post('/access-help', [AccessRecoveryController::class, 'store'])->name('access-help.store');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -35,6 +41,10 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.process');
+    Route::get('/pending-checkouts', [PendingCheckoutController::class, 'index'])->name('pending.index');
+    Route::post('/pending-checkouts/{hold}/retry', [PendingCheckoutController::class, 'retry'])->name('pending.retry');
+    Route::delete('/pending-checkouts/{hold}', [PendingCheckoutController::class, 'cancel'])->name('pending.cancel');
+    Route::post('/pending-checkouts/{hold}/expire', [PendingCheckoutController::class, 'expire'])->name('pending.expire');
     Route::get('/orders/{order}/success', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::get('/security/challenges/{challenge}', [SecurityChallengeController::class, 'show'])->name('security.challenge.show');
     Route::post('/security/challenges/{challenge}/verify', [SecurityChallengeController::class, 'verify'])->name('security.challenge.verify');
@@ -45,6 +55,12 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
         Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist');
+        Route::get('/alerts', [AdminAlertController::class, 'index'])->name('alerts.index');
+        Route::get('/alerts/summary', [AdminAlertController::class, 'summary'])->name('alerts.summary');
+        Route::post('/alerts/{alert}/acknowledge', [AdminAlertController::class, 'acknowledge'])->name('alerts.acknowledge');
+        Route::post('/alerts/recovery/{recovery}/acknowledge', [AdminAlertController::class, 'acknowledgeRecovery'])->name('alerts.recovery.acknowledge');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::post('/blacklist', [BlacklistController::class, 'store'])->name('blacklist.store');
         Route::delete('/blacklist/{blacklistedIp}', [BlacklistController::class, 'destroy'])->name('blacklist.destroy');
         Route::get('/settings', [SecuritySettingController::class, 'index'])->name('settings');

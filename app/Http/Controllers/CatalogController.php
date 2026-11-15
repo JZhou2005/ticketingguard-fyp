@@ -5,15 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Item;
 use App\Services\TicketPurchaseLimitService;
+use App\Services\CheckoutHoldService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
-    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits) {}
+    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits, private readonly CheckoutHoldService $holds) {}
 
     public function index(Request $request): View
     {
+        $this->holds->releaseExpired();
         $filter = in_array($request->query('sale'), ['on_sale', 'presale'], true)
             ? $request->query('sale')
             : 'all';
@@ -48,6 +50,8 @@ class CatalogController extends Controller
 
     public function show(Item $item): View
     {
+        $this->holds->releaseExpired();
+        $item->refresh();
         abort_unless($item->is_active, 404);
 
         $item->load('ticketCategory.event.venue');

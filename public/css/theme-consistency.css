@@ -1,0 +1,202 @@
+/* The shared TicketingGuard dark palette also covers auth, admin and error pages. */
+.ticketing-theme { color-scheme: dark; }
+.ticketing-theme .form-card,
+.ticketing-theme .error-card,
+.ticketing-theme .verification-result,
+.ticketing-theme .setting-card,
+.ticketing-theme .metric-grid article,
+.ticketing-theme .admin-alert-card,
+.ticketing-theme .admin-account-facts article,
+.ticketing-theme .dashboard-alert-grid article,
+.ticketing-theme .product-card {
+    background: #10182a;
+    border-color: #2b3b57;
+    color: #f4f7ff;
+}
+.ticketing-theme .form-card h1,
+.ticketing-theme .error-card h1,
+.ticketing-theme .admin-alert-card h2 { color: #f4f7ff; }
+.ticketing-theme .form-foot,
+.ticketing-theme .admin-alert-main>small,
+.ticketing-theme .admin-alert-main p small,
+.ticketing-theme .admin-account-facts span,
+.ticketing-theme .dashboard-alert-grid small { color: #a9b8ce; }
+.ticketing-theme .info-card,
+.ticketing-theme .filter-bar,
+.ticketing-theme .admin-notice,
+.ticketing-theme .admin-privacy-note,
+.ticketing-theme .admin-live-alert {
+    background: #16233a;
+    border-color: #344969;
+    color: #dce8f8;
+}
+.ticketing-theme .admin-alert-card.active { border-left-color: #ff758a; }
+.ticketing-theme .admin-alert-count-inline { background: #482438; color: #ffb6c2; }
+.ticketing-theme .admin-notice,
+.ticketing-theme .admin-privacy-note { color: #d7dff0; }
+.ticketing-theme .form-card small,
+.ticketing-theme .setting-card small,
+.ticketing-theme .admin-live-alert span { color: #a9b8ce; }
+.ticketing-theme .error-card dl { border-color: #344969; }
+.ticketing-theme .alert.info {
+    background: #112c36;
+    border-color: #256775;
+    color: #c0f4f1;
+}
+.ticketing-theme .alert.success { background: #123429; }
+.ticketing-theme .alert.danger { background: #3b1d29; }
+.ticketing-theme .auth-wrap .button,
+.ticketing-theme .error-card .button { background: linear-gradient(100deg,#4d46ec,#6769f7); border-color: #7770ff; color: #fff; }
+.ticketing-theme textarea {
+    background: #1d293d;
+    border-color: #37465f;
+    color: #fff;
+}
+.ticketing-theme textarea:focus { border-color: #615bf4; box-shadow: 0 0 0 3px rgba(97,91,244,.18); }
+.ticketing-theme input::placeholder,
+.ticketing-theme textarea::placeholder { color: #9cacbf; }
+
+/* Selection screens use the same dark surfaces as cart and tickets. */
+.ticketing-theme .purchase-allocation-panel {
+    background: #10182a;
+    border-color: #2b3b57;
+    color: #f4f7ff;
+}
+.ticketing-theme .purchase-allocation-panel h2,
+.ticketing-theme .tier-list-heading h3 { color: #f4f7ff; }
+.ticketing-theme .purchase-allocation-panel .eyebrow { color: #59deea; }
+.ticketing-theme .purchase-allocation-panel .customer-fields label,
+.ticketing-theme .purchase-allocation-panel .allocation-select-label,
+.ticketing-theme .purchase-allocation-panel .allocation-purchase-form label,
+.ticketing-theme .tier-list-heading span { color: #b0bed1; }
+.ticketing-theme .purchase-allocation-panel input,
+.ticketing-theme .purchase-allocation-panel select { background: #1d293d; color: #f4f7ff; border-color: #41516b; }
+.ticketing-theme .purchase-allocation-panel .selected-allocation-summary>div,
+.ticketing-theme .purchase-allocation-panel .checkout-preview { background: #17233a; border-color: #344969; }
+.ticketing-theme .purchase-allocation-panel .selected-allocation-summary strong,
+.ticketing-theme .purchase-allocation-panel .dark-limit-callout strong,
+.ticketing-theme .purchase-allocation-panel .checkout-preview b { color: #f4f7ff; }
+.ticketing-theme .purchase-allocation-panel .selected-allocation-summary span,
+.ticketing-theme .purchase-allocation-panel .dark-limit-callout span,
+.ticketing-theme .purchase-allocation-panel .checkout-preview p { color: #adbbcf; }
+.ticketing-theme .purchase-allocation-panel .dark-limit-callout { background: #272347; border-color: #7666e3; }
+.ticketing-theme .purchase-allocation-panel .checkout-preview b { border-color: #445776; }
+.ticketing-theme .tier-option,
+.ticketing-theme .tier-option.selected { background: #17233a; border-color: #405270; color: #f4f7ff; }
+.ticketing-theme .tier-option:hover { border-color: #8d84f4; }
+.ticketing-theme .tier-option.selected { background: #262447; border-color: #8d84f4; box-shadow: 0 0 0 3px rgba(141,132,244,.16); }
+.ticketing-theme .tier-option-top b { color: #fff; }
+.ticketing-theme .tier-option-top small,
+.ticketing-theme .tier-benefits li,
+.ticketing-theme .tier-clarification { color: #b8c6d8; }
+.ticketing-theme .tier-benefits li:before { color: #81e4ed; }
+.ticketing-theme .tier-stock { background: #173e36; color: #9be9c9; }
+.ticketing-theme .tier-stock.low { background: #473026; color: #ffd0a7; }
+.ticketing-theme .seat-map,
+.ticketing-theme .stadium-seat-map { background: #17233a; border-color: #3b4e6e; color: #f4f7ff; }
+.ticketing-theme .seat-map>small,
+.ticketing-theme .stadium-map-heading>small,
+.ticketing-theme .stadium-map-disclaimer { color: #b4c3d5; }
+.ticketing-theme .map-section { background: #30274a; border-color: #7963b4; color: #f4f7ff; }
+.ticketing-theme .map-section.selected { background: #4c3978; border-color: #ab8cff; }
+.ticketing-theme .map-section small,
+.ticketing-theme .map-section.selected small { color: #d9ccff; }
+.ticketing-theme .stadium-outline { fill: #1e2c43; stroke: #536b88; }
+.ticketing-theme .stadium-floor { fill: #26344e; stroke: #536b88; }
+.ticketing-theme .stadium-floor-label { fill: #d4e2f4; }
+.ticketing-theme .stadium-floor-sub { fill: #aebfd4; }
+.ticketing-theme .stadium-map-heading span { color: #a996ff; }
+.ticketing-theme .stadium-legend-item,
+.ticketing-theme .stadium-legend-item.selected { background: #1d2b43; border-color: #415878; color: #f4f7ff; }
+.ticketing-theme .stadium-legend-item.selected { border-color: #a48afa; background: #30294e; }
+.ticketing-theme .stadium-legend-item small,
+.ticketing-theme .stadium-legend-item em { color: #bac9db; }
+
+/* Keep ticket data readable; only the QR image itself remains white for scanning. */
+.ticketing-theme .ticket-facts>div,
+.ticketing-theme .event-facts div { background: #17233a; border-color: #344969; }
+.ticketing-theme .ticket-facts dt { color: #a9bad1; }
+.ticketing-theme .ticket-facts dd { color: #f4f7ff; overflow-wrap: anywhere; }
+.ticketing-theme .ticket-facts dd .status { color: #287140; }
+.ticketing-theme .ticket-stub { background: #192f45; color: #78e7ec; }
+.ticketing-theme .protection-card,
+.ticketing-theme .purchase-limit-note,
+.ticketing-theme .limit-callout,
+.ticketing-theme .event-meta { background: #172b39; border-color: #325469; color: #dce8f8; }
+
+/* Compact administrator navigation. The alert count stays visible when closed. */
+.ticketing-theme .site-header .admin-nav { gap: 12px; }
+.ticketing-theme .site-header .admin-nav>a[aria-current="page"] { color: #76e9f1; background: #142a3b; }
+.ticketing-theme .admin-nav-menu { position: relative; }
+.ticketing-theme .admin-nav-menu>summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 8px 12px;
+    border: 1px solid #354762;
+    border-radius: 8px;
+    color: #d9e5f5;
+    font-size: 13px;
+    font-weight: 700;
+    list-style: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ticketing-theme .admin-nav-menu>summary::-webkit-details-marker { display: none; }
+.ticketing-theme .admin-nav-menu>summary:hover,
+.ticketing-theme .admin-nav-menu[open]>summary { background: #192841; border-color: #5f77a1; color: #fff; }
+.ticketing-theme .admin-nav-menu .menu-chevron { font-size: 17px; line-height: 1; color: #8da9ca; }
+.ticketing-theme .admin-nav-dropdown {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    z-index: 30;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    min-width: 235px;
+    padding: 10px;
+    border: 1px solid #405477;
+    border-radius: 12px;
+    background: #142138;
+    box-shadow: 0 18px 45px rgba(0,0,0,.4);
+}
+.ticketing-theme .admin-menu-label { padding: 6px 9px; color: #8ca4c0; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.ticketing-theme .admin-nav-dropdown a { display: block; padding: 10px 11px; border-radius: 8px; color: #e3ecf9; font-size: 13px; font-weight: 600; }
+.ticketing-theme .admin-nav-dropdown a:hover,
+.ticketing-theme .admin-nav-dropdown a[aria-current="page"] { background: #253e60; color: #81edf2; }
+.ticketing-theme .live-badge { background: #14333a; border: 1px solid #2d7480; color: #c6f9f4; white-space: nowrap; }
+
+/* Thresholds are presented as three independent, scannable groups. */
+.settings-jump-nav { display: flex; flex-wrap: wrap; gap: 9px; margin: -8px 0 25px; }
+.ticketing-theme .settings-jump-nav a { padding: 9px 13px; border: 1px solid #3a4e6c; border-radius: 9px; background: #142138; color: #dbe8f9; font-size: 13px; font-weight: 700; }
+.ticketing-theme .settings-jump-nav a:hover { background: #253e60; border-color: #647eaa; }
+.settings-section { margin: 0 0 22px; padding: 25px; border: 1px solid #2c3d59; border-radius: 17px; background: #0d1525; scroll-margin-top: 100px; }
+.settings-section-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 18px; }
+.settings-section-heading .eyebrow { margin-bottom: 8px; }
+.settings-section-heading h2 { margin-bottom: 7px; font-size: 25px; }
+.settings-section-heading p { margin: 0; }
+.settings-section-heading>span { flex: none; padding: 6px 10px; border: 1px solid #40516d; border-radius: 20px; color: #acc0db; font-size: 11px; }
+.ticketing-theme .settings-section .setting-card { background: #162238; border-color: #344866; }
+.settings-section .settings-grid { gap: 13px; }
+.settings-section .form-actions { margin-top: 16px; }
+
+@media (max-width: 700px) {
+    .ticketing-theme .site-header .admin-nav { gap: 5px; }
+    .ticketing-theme .admin-nav-menu>summary { padding: 7px 8px; font-size: 11px; }
+    .ticketing-theme .admin-nav-dropdown { right: -45px; min-width: 205px; }
+    .settings-section { padding: 17px; }
+    .settings-section-heading { display: block; }
+    .settings-section-heading>span { display: inline-block; margin-top: 11px; }
+    .settings-section .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+    .ticketing-theme .site-header { padding-inline: 12px; }
+    .ticketing-theme .site-header .brand strong { font-size: 16px; }
+    .ticketing-theme .site-header .brand small { display: none; }
+    .ticketing-theme .site-header .admin-nav>a { display: none; }
+    .ticketing-theme .admin-nav-menu>summary { max-width: 102px; overflow: hidden; text-overflow: ellipsis; }
+    .ticketing-theme .admin-nav-menu .menu-chevron { display: none; }
+    .ticketing-theme .admin-nav-dropdown { right: -65px; }
+}

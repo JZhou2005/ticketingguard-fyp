@@ -3,6 +3,28 @@
     const statusNode = document.getElementById('challenge-status');
     const successDialog = document.getElementById('challenge-complete-dialog');
     if (!configNode || !statusNode) return;
+    let sending = false;
+    const timerNode = document.getElementById('challenge-timer');
+    const holdTimerNode = document.getElementById('hold-timer');
+    const expiresAt = Date.parse(configNode.dataset.expiresAt);
+    const holdExpiresAt = Date.parse(configNode.dataset.holdExpiresAt);
+    let expired = false;
+    function updateTimer() {
+        const seconds = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+        const holdSeconds = Math.max(0, Math.ceil((holdExpiresAt - Date.now()) / 1000));
+        if (timerNode) timerNode.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        if (holdTimerNode) holdTimerNode.textContent = String(Math.floor(holdSeconds / 60)).padStart(2, '0') + ':' + String(holdSeconds % 60).padStart(2, '0');
+        if ((seconds === 0 || holdSeconds === 0) && !expired && !sending) {
+            expired = true;
+            statusNode.textContent = holdSeconds === 0
+                ? 'The ten-minute ticket hold expired and its stock is being released.'
+                : 'This 30-second attempt expired. Your tickets remain pending; you can retry.';
+            statusNode.classList.add('error');
+            window.location.assign(configNode.dataset.pendingUrl);
+        }
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
     if (!window.Phaser) {
         statusNode.textContent = 'The challenge engine could not load. Check the internet connection and refresh.';
         statusNode.classList.add('error');
@@ -13,10 +35,9 @@
     const targetY = Number(configNode.dataset.targetY);
     let startedAt = 0;
     let points = [];
-    let sending = false;
 
     async function submitProof() {
-        if (sending) return;
+        if (sending || expired) return;
         sending = true;
         statusNode.textContent = 'Checking the one-time challenge proof…';
         try {

@@ -10,6 +10,7 @@ use App\Security\AdaptiveThreatEngine;
 use App\Services\AuditLogger;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 class ThreatMonitoring
@@ -20,8 +21,33 @@ class ThreatMonitoring
     {
         $ip = $request->ip() ?? 'unknown';
 
+        // Only the recovery form is reachable from a blocked IP. It does not
+        // authenticate, purchase, or lift the block; the controller caps sends.
+        if ($request->is('access-help') && in_array($request->method(), ['GET', 'POST'], true)) {
+            $limit = $request->isMethod('POST') ? 10 : 30;
+            $key = 'access-help:'.$request->method().':'.$ip;
+            if (RateLimiter::tooManyAttempts($key, $limit)) {
+                $this->recordRequest($request, 429);
+                return response('Please wait before trying again.', 429, [
+                    'Retry-After' => (string) RateLimiter::availableIn($key),
+                ]);
+            }
+            RateLimiter::hit($key, 60);
+            $response = $next($request);
+            $this->recordRequest($request, $response->getStatusCode());
+            return $response;
+        }
+
         $blacklist = BlacklistedIp::query()->effective()->where('ip_address', $ip)->first();
         if ($blacklist) {
+            // A previously authenticated administrator may inspect and clear a
+            // shared-IP false positive. Login itself remains blocked, and the
+            // exception is limited to the review/control pages below.
+            if ($request->user()?->isAdmin() && $request->is('admin', 'admin/alerts', 'admin/alerts/*', 'admin/blacklist', 'admin/blacklist/*')) {
+                $response = $next($request);
+                $this->recordRequest($request, $response->getStatusCode());
+                return $response;
+            }
             AuditLogger::record('blocked_request', 'high', 'Request blocked because the IP address is blacklisted.', [
                 'endpoint' => $request->path(),
                 'blacklist_reason' => $blacklist->reason,
@@ -57,6 +83,8 @@ class ThreatMonitoring
         if ($endpointOnly) {
             $query->where('endpoint', $request->path());
         }
+        $resetId = BlacklistedIp::query()->where('ip_address', $ip)->value('login_request_reset_id');
+        if ($resetId) $query->where('id', '>', $resetId);
 
         if ($query->count() >= $limit) {
             AuditLogger::record('rate_limit_trigger', 'medium', 'Request rejected because the configured request threshold was exceeded.', [
@@ -91,11 +119,13 @@ class ThreatMonitoring
 
     private function escalateIfNecessary(Request $request): void
     {
-        $triggerCount = SecurityEvent::query()
+        $query = SecurityEvent::query()
             ->where('ip_address', $request->ip())
             ->where('event_type', 'rate_limit_trigger')
-            ->where('created_at', '>=', now()->subMinutes(10))
-            ->count();
+            ->where('created_at', '>=', now()->subMinutes(10));
+        $resetId = BlacklistedIp::query()->where('ip_address', $request->ip())->value('login_failure_reset_event_id');
+        if ($resetId) $query->where('id', '>', $resetId);
+        $triggerCount = $query->count();
 
         if ($triggerCount < SecuritySetting::number('blacklist_after_rate_limits', 3)) {
             return;

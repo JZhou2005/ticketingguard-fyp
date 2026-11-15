@@ -2,6 +2,7 @@
 
 namespace App\Security\Rules;
 
+use App\Models\BlacklistedIp;
 use App\Models\SecurityEvent;
 use App\Security\Contracts\ThreatSignalRule;
 use Illuminate\Http\Request;
@@ -10,11 +11,14 @@ class RateLimitHistoryRule implements ThreatSignalRule
 {
     public function evaluate(Request $request): ?array
     {
-        $triggers = SecurityEvent::query()
+        $query = SecurityEvent::query()
             ->where('ip_address', $request->ip())
             ->where('event_type', 'rate_limit_trigger')
-            ->where('created_at', '>=', now()->subMinutes(10))
-            ->count();
+            ->where('created_at', '>=', now()->subMinutes(10));
+
+        $resetId = BlacklistedIp::query()->where('ip_address', $request->ip())->value('login_failure_reset_event_id');
+        if ($resetId) $query->where('id', '>', $resetId);
+        $triggers = $query->count();
 
         if ($triggers === 0) {
             return null;

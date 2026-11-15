@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\SecurityChallenge;
+use App\Models\CheckoutHold;
 use App\Services\AuditLogger;
 use App\Services\SecurityChallengeManager;
+use App\Services\CheckoutHoldService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,30 +14,40 @@ use Illuminate\View\View;
 
 class SecurityChallengeController extends Controller
 {
-    public function __construct(private readonly SecurityChallengeManager $manager) {}
+    public function __construct(private readonly SecurityChallengeManager $manager, private readonly CheckoutHoldService $holds) {}
 
     public function show(Request $request, SecurityChallenge $challenge): View|RedirectResponse
     {
+        $this->holds->releaseExpired();
         abort_unless($this->manager->belongsToRequest($challenge, $request), 403);
+        $hold = CheckoutHold::query()->where('challenge_id', $challenge->id)
+            ->where('user_id', $request->user()->id)->where('status', 'pending')->first();
+        if (! $hold || $hold->expires_at->isPast()) {
+            return redirect()->route('pending.index')->withErrors(['challenge' => 'Your ten-minute ticket allocation expired.']);
+        }
         if ($challenge->expires_at->isPast()) {
-            return redirect()->route('cart.index')->withErrors([
-                'challenge' => 'That verification challenge expired. Start checkout again to receive a fresh one.',
+            return redirect()->route('pending.index')->withErrors([
+                'challenge' => 'The 30-second verification attempt expired. Your tickets are still pending; choose Retry verification.',
             ]);
         }
         if ($challenge->completed_at) {
-            return redirect()->route('cart.index')->with('success', 'Verification was already completed. Continue checkout from your cart.');
+            return redirect()->route('pending.index')->with('success', 'Verification was completed. If checkout did not finish, retry verification.');
         }
 
         return view('security.challenge', [
             'challenge' => $challenge,
+            'hold' => $hold,
             'nonce' => $request->session()->get("security_challenge_nonces.{$challenge->id}"),
         ]);
     }
 
     public function verify(Request $request, SecurityChallenge $challenge): JsonResponse
     {
+        $this->holds->releaseExpired();
         abort_unless($this->manager->belongsToRequest($challenge, $request), 403);
         abort_if($challenge->expires_at->isPast() || $challenge->completed_at, 410, 'This challenge is no longer active.');
+        $hold = CheckoutHold::query()->where('challenge_id', $challenge->id)->where('status', 'pending')->first();
+        abort_if(! $hold || $hold->expires_at->isPast(), 410, 'This pending allocation expired. Start checkout again.');
 
         $validated = $request->validate([
             'nonce' => ['required', 'string', 'max:100'],
@@ -51,6 +63,7 @@ class SecurityChallengeController extends Controller
 
         if ($challenge->attempts > 3) {
             $challenge->update(['expires_at' => now()]);
+            $this->holds->release($hold->id);
             $request->session()->forget("security_challenge_nonces.{$challenge->id}");
             AuditLogger::record('challenge_attempt_limit', 'high', 'The security challenge attempt limit was reached.', ['challenge_id' => $challenge->id], $request);
             return response()->json(['message' => 'Too many failed attempts. Please request a new challenge.'], 429);

@@ -38,7 +38,7 @@ class SecurityChallengeManager
             'target_x' => random_int(390, 550),
             'target_y' => random_int(100, 260),
             'nonce_hash' => hash('sha256', $nonce),
-            'expires_at' => now()->addMinutes(5),
+            'expires_at' => now()->addSeconds(30),
         ]);
 
         $request->session()->put("security_challenge_nonces.{$challenge->id}", $nonce);

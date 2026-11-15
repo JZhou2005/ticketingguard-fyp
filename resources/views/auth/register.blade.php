@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Register')
 @section('content')
-<div class="auth-wrap">
+<div class="auth-wrap auth-wrap-single">
     <section class="form-card">
         <p class="eyebrow">NEW USER ACCOUNT</p><h1>Create your account</h1>
         <p class="muted">Passwords are hashed before storage and are never recorded in audit logs.</p>
@@ -14,6 +14,5 @@
         </form>
         <p class="form-foot">Already registered? <a href="{{ route('login') }}">Log in</a></p>
     </section>
-    <aside class="info-card"><h3>Registration controls</h3><ol><li>Required-field validation</li><li>Email syntax and uniqueness</li><li>Password strength enforcement</li><li>Bcrypt password hashing</li><li>Registration audit event</li></ol></aside>
 </div>
 @endsection

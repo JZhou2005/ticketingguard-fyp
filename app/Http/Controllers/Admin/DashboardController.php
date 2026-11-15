@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlacklistedIp;
+use App\Models\AdminAlert;
+use App\Models\AccessRecoveryRequest;
+use App\Models\User;
 use App\Models\Order;
 use App\Models\RequestLog;
 use App\Models\SecurityEvent;
@@ -28,10 +31,15 @@ class DashboardController extends Controller
                 'High-risk assessments today' => ThreatAssessment::where('score', '>=', SecuritySetting::number('risk_challenge_threshold', 6))->whereDate('created_at', today())->count(),
                 'Completed challenges' => SecurityChallenge::whereNotNull('completed_at')->count(),
                 'Valid e-tickets' => Ticket::where('status', 'valid')->count(),
+                'Registered users' => User::where('role', 'user')->count(),
             ],
             'recentEvents' => SecurityEvent::with('user')->latest()->limit(10)->get(),
             'recentOrders' => Order::with('user')->latest()->limit(8)->get(),
             'recentAssessments' => ThreatAssessment::with('user')->latest()->limit(10)->get(),
+            'activeAlerts' => AdminAlert::query()->actionable()->with('blacklistedIp')
+                ->latest()->limit(6)->get(),
+            'unreviewedAlertCount' => AdminAlert::query()->unreviewed()->count(),
+            'unreviewedRecoveryCount' => AccessRecoveryRequest::query()->unreviewed()->count(),
         ]);
     }
 }
