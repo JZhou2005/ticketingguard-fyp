@@ -154,17 +154,17 @@ class DatabaseSeeder extends Seeder
         Item::whereIn('name', ['Event Ticket A', 'Event Ticket B', 'Limited Product C'])->update(['is_active' => false]);
 
         foreach ([
-            ['key' => 'failed_login_limit', 'label' => 'Failed login limit', 'value' => 5, 'unit' => 'attempts', 'description' => 'Failed attempts from one IP before automatic blacklisting.'],
+            ['key' => 'failed_login_limit', 'label' => 'Failed login limit', 'value' => 5, 'unit' => 'attempts', 'description' => 'Failed attempts from one device before a temporary device block.'],
             ['key' => 'login_attempt_limit', 'label' => 'Login request limit', 'value' => 10, 'unit' => 'requests', 'description' => 'All login submissions allowed during the login window.'],
             ['key' => 'login_window_minutes', 'label' => 'Login monitoring window', 'value' => 5, 'unit' => 'minutes', 'description' => 'Rolling period used to count login activity.'],
-            ['key' => 'general_request_limit', 'label' => 'General request limit', 'value' => 100, 'unit' => 'requests/min', 'description' => 'Maximum requests per IP across normal pages each minute.'],
-            ['key' => 'checkout_request_limit', 'label' => 'Checkout request limit', 'value' => 10, 'unit' => 'requests/min', 'description' => 'Maximum checkout submissions from one IP each minute.'],
-            ['key' => 'blacklist_after_rate_limits', 'label' => 'Rate-limit escalation', 'value' => 3, 'unit' => 'violations', 'description' => 'Rate-limit events in ten minutes before dynamic blacklisting.'],
-            ['key' => 'blacklist_duration_minutes', 'label' => 'Automatic blacklist duration', 'value' => 60, 'unit' => 'minutes', 'description' => 'Duration of an automatically generated IP block.'],
+            ['key' => 'general_request_limit', 'label' => 'General request limit', 'value' => 100, 'unit' => 'requests/min', 'description' => 'Maximum requests per account or device across normal pages each minute.'],
+            ['key' => 'checkout_request_limit', 'label' => 'Checkout request limit', 'value' => 10, 'unit' => 'requests/min', 'description' => 'Maximum checkout submissions per account each minute.'],
+            ['key' => 'blacklist_after_rate_limits', 'label' => 'Rate-limit escalation', 'value' => 3, 'unit' => 'violations', 'description' => 'Rate-limit events in ten minutes before a device or account block.'],
+            ['key' => 'blacklist_duration_minutes', 'label' => 'Legacy IP block duration', 'value' => 60, 'unit' => 'minutes', 'description' => 'Legacy setting, retained for compatibility; identity-aware IP blocks use a 15-minute first duration.'],
             ['key' => 'risk_monitor_threshold', 'label' => 'Risk monitoring threshold', 'value' => 2, 'unit' => 'score', 'description' => 'Minimum adaptive risk score recorded as elevated activity.'],
             ['key' => 'risk_throttle_threshold', 'label' => 'Risk throttling threshold', 'value' => 4, 'unit' => 'score', 'description' => 'Risk score at which throttling is recommended.'],
             ['key' => 'risk_challenge_threshold', 'label' => 'CAPTCHA challenge threshold', 'value' => 6, 'unit' => 'score', 'description' => 'Risk score at which the frontend CAPTCHA module should challenge the request.'],
-            ['key' => 'risk_block_threshold', 'label' => 'Adaptive blocking threshold', 'value' => 9, 'unit' => 'score', 'description' => 'Risk score that triggers automatic temporary blacklisting.'],
+            ['key' => 'risk_block_threshold', 'label' => 'Adaptive blocking threshold', 'value' => 9, 'unit' => 'score', 'description' => 'Risk score that triggers a temporary device and, if signed in, account block.'],
         ] as $setting) {
             SecuritySetting::updateOrCreate(['key' => $setting['key']], [...$setting, 'is_editable' => true]);
         }

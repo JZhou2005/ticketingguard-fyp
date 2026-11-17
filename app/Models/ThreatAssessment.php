@@ -8,6 +8,7 @@ class ThreatAssessment extends Model
 {
     protected $fillable = [
         'user_id',
+        'security_device_id',
         'session_hash',
         'ip_address',
         'endpoint',

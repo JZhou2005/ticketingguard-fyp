@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\BlacklistedIp;
 use App\Models\AdminAlert;
+use App\Models\DeviceUserLogin;
 use App\Models\SecurityEvent;
 use App\Models\SecuritySetting;
 use App\Services\AuditLogger;
+use App\Services\IdentityBlocks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    public function __construct(private readonly IdentityBlocks $blocks) {}
+
     public function create(): View { return view('auth.login'); }
 
     public function store(Request $request): RedirectResponse
@@ -23,6 +26,15 @@ class LoginController extends Controller
 
         if (Auth::attempt([...$credentials, 'is_active' => true])) {
             $request->session()->regenerate();
+            if ($deviceId = $this->blocks->deviceId($request)) {
+                $link = DeviceUserLogin::firstOrCreate(
+                    ['security_device_id' => $deviceId, 'user_id' => Auth::id()],
+                    ['first_success_at' => now(), 'last_success_at' => now(), 'trusted_at' => now()],
+                );
+                if ($link->wasRecentlyCreated === false) {
+                    $link->update(['last_success_at' => now()]);
+                }
+            }
             AuditLogger::record('login_success', 'low', 'User authenticated successfully.', [], $request);
             return redirect()->intended(Auth::user()->isAdmin() ? route('admin.dashboard') : route('items.index'));
         }
@@ -30,7 +42,7 @@ class LoginController extends Controller
         AuditLogger::record('login_failure', 'medium', 'Login failed because the supplied credentials were invalid.', [
             'email' => $credentials['email'],
         ], $request);
-        $this->blacklistAfterRepeatedFailures($request, $credentials['email']);
+        $this->blockAfterRepeatedFailures($request, $credentials['email']);
 
         return back()->withErrors(['email' => 'The supplied credentials are invalid.'])->onlyInput('email');
     }
@@ -57,47 +69,39 @@ class LoginController extends Controller
         );
     }
 
-    private function blacklistAfterRepeatedFailures(Request $request, string $attemptedEmail): void
+    private function blockAfterRepeatedFailures(Request $request, string $attemptedEmail): void
     {
+        $deviceId = $this->blocks->deviceId($request);
+        if (! $deviceId) {
+            return;
+        }
         $window = SecuritySetting::number('login_window_minutes', 5);
         $limit = SecuritySetting::number('failed_login_limit', 5);
-        $previousBlock = BlacklistedIp::query()->where('ip_address', $request->ip())->first();
         $failures = SecurityEvent::query()
-            ->where('ip_address', $request->ip())
+            ->where('security_device_id', $deviceId)
             ->where('event_type', 'login_failure')
             ->where('created_at', '>=', now()->subMinutes($window))
-            ->when($previousBlock?->login_failure_reset_event_id,
-                fn ($query, $eventId) => $query->where('id', '>', $eventId))
+            ->when($this->blocks->resetEventId($request), fn ($query, $id) => $query->where('id', '>', $id))
             ->count();
+
+        // A browser that keeps clearing its cookie cannot evade the final IP
+        // layer once several fresh identities on that IP misbehave together.
+        if ($this->blocks->shouldEscalateIp($request)) {
+            $this->blocks->blockIp($request, 'multi_identity_failed_login', 'Repeated failed logins came from several devices on this network.');
+        }
 
         if ($failures < $limit) return;
 
-        // A single transition to blocked creates one actionable admin alert.
-        if ($previousBlock?->is_active && $previousBlock->starts_at->isPast()
-            && (! $previousBlock->ends_at || $previousBlock->ends_at->isFuture())) {
-            return;
+        $block = $this->blocks->blockDevice(
+            $request, 'failed_login', "Automatically blocked this device after {$failures} failed login attempts.",
+        );
+        if (! AdminAlert::query()->where('security_block_id', $block->id)->exists()) {
+            AdminAlert::create([
+                'security_block_id' => $block->id,
+                'type' => 'failed_login_block',
+                'attempted_email' => $attemptedEmail,
+                'failed_attempts' => $failures,
+            ]);
         }
-
-        $duration = SecuritySetting::number('blacklist_duration_minutes', 60);
-        $blacklist = BlacklistedIp::updateOrCreate(['ip_address' => $request->ip()], [
-            'reason' => "Automatically blocked after {$failures} failed login attempts.",
-            'risk_level' => 'high',
-            'starts_at' => now(),
-            'ends_at' => now()->addMinutes($duration),
-            'is_active' => true,
-            'created_by' => null,
-        ]);
-        AdminAlert::create([
-            'blacklisted_ip_id' => $blacklist->id,
-            'type' => 'failed_login_block',
-            'attempted_email' => $attemptedEmail,
-            'failed_attempts' => $failures,
-        ]);
-        AuditLogger::record('blacklist_added', 'high', 'IP address dynamically blacklisted after repeated login failures.', [
-            'failed_attempts' => $failures,
-            'duration_minutes' => $duration,
-            'attempted_email' => $attemptedEmail,
-            'trigger' => 'failed_login',
-        ], $request);
     }
 }

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Order;
 use App\Models\RequestLog;
 use App\Models\SecurityEvent;
+use App\Models\SecurityBlock;
 use App\Models\SecuritySetting;
 use App\Models\ThreatAssessment;
 use App\Models\SecurityChallenge;
@@ -24,6 +25,7 @@ class DashboardController extends Controller
             'metrics' => [
                 'Failed logins today' => SecurityEvent::where('event_type', 'login_failure')->whereDate('created_at', today())->count(),
                 'Active blocked IPs' => BlacklistedIp::effective()->count(),
+                'Active device/account blocks' => SecurityBlock::effective()->count(),
                 'Rate-limit triggers today' => SecurityEvent::where('event_type', 'rate_limit_trigger')->whereDate('created_at', today())->count(),
                 'Suspicious requests today' => SecurityEvent::whereIn('severity', ['high', 'critical'])->whereDate('created_at', today())->count(),
                 'Transaction rollbacks' => Order::where('status', 'rolled_back')->count(),
@@ -36,7 +38,7 @@ class DashboardController extends Controller
             'recentEvents' => SecurityEvent::with('user')->latest()->limit(10)->get(),
             'recentOrders' => Order::with('user')->latest()->limit(8)->get(),
             'recentAssessments' => ThreatAssessment::with('user')->latest()->limit(10)->get(),
-            'activeAlerts' => AdminAlert::query()->actionable()->with('blacklistedIp')
+            'activeAlerts' => AdminAlert::query()->actionable()->with('blacklistedIp', 'securityBlock')
                 ->latest()->limit(6)->get(),
             'unreviewedAlertCount' => AdminAlert::query()->unreviewed()->count(),
             'unreviewedRecoveryCount' => AccessRecoveryRequest::query()->unreviewed()->count(),

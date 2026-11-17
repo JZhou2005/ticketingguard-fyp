@@ -10,6 +10,7 @@ use App\Models\SecurityChallenge;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Services\AuditLogger;
+use App\Services\ClientAddress;
 use App\Services\CheckoutHoldService;
 use App\Services\SecurityChallengeManager;
 use App\Services\TicketPurchaseLimitService;
@@ -85,7 +86,7 @@ class CheckoutController extends Controller
             'total' => 0,
             'payment_method' => $paymentMethod,
             'status' => 'processing',
-            'ip_address' => $request->ip(),
+            'ip_address' => ClientAddress::ip($request),
         ]);
 
         try {

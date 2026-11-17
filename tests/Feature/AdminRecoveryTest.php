@@ -3,19 +3,21 @@
 namespace Tests\Feature;
 
 use App\Models\AdminAlert;
-use App\Models\BlacklistedIp;
+use App\Models\SecurityBlock;
 use App\Models\SecurityEvent;
 use App\Models\SecuritySetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\UsesSecurityDevice;
 
 class AdminRecoveryTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UsesSecurityDevice;
 
     public function test_five_failed_logins_create_one_admin_alert_and_admin_can_restore_access(): void
     {
+        $this->useSecurityDevice('admin-recovery-attacker');
         $this->setting('failed_login_limit', 5);
         $this->setting('login_window_minutes', 5);
         $this->setting('login_attempt_limit', 10);
@@ -32,11 +34,13 @@ class AdminRecoveryTest extends TestCase
             ])->assertRedirect();
         }
 
-        $block = BlacklistedIp::query()->where('ip_address', '127.0.0.1')->firstOrFail();
-        $this->assertTrue($block->is_active);
+        $block = SecurityBlock::query()->where('scope', 'device')->firstOrFail();
+        $this->assertTrue($block->blocked_until->isFuture());
+        $this->assertDatabaseCount('blacklisted_ips', 0);
         $this->assertSame(1, AdminAlert::count());
         $this->assertSame(5, AdminAlert::firstOrFail()->failed_attempts);
-        $this->get('/login')->assertForbidden();
+        $this->get('/login')->assertOk();
+        $this->get('/')->assertStatus(429);
 
         // A previously signed-in administrator can review a shared-IP block.
         $this->actingAs($admin)->get(route('admin.dashboard'))
@@ -48,12 +52,12 @@ class AdminRecoveryTest extends TestCase
         $alert = AdminAlert::firstOrFail();
         $this->post(route('admin.alerts.acknowledge', $alert))->assertRedirect();
         $this->getJson(route('admin.alerts.summary'))->assertJsonPath('unreviewed', 0);
-        $this->assertTrue($block->fresh()->is_active);
+        $this->assertNull($block->fresh()->released_at);
 
-        $this->delete(route('admin.blacklist.destroy', $block))->assertRedirect();
-        $this->assertFalse($block->fresh()->is_active);
+        $this->delete(route('admin.blocks.destroy', $block), ['note' => 'Verified this is my demo device'])->assertRedirect();
+        $this->assertNotNull($block->fresh()->released_at);
         $this->assertNotNull($alert->fresh()->resolved_at);
-        $this->assertNotNull($block->fresh()->login_failure_reset_event_id);
+        $this->assertNotNull($block->fresh()->event_reset_id);
         $this->assertSame(5, SecurityEvent::query()->where('event_type', 'login_failure')->count());
 
         $this->post(route('logout'))->assertRedirect(route('login'));
@@ -68,13 +72,13 @@ class AdminRecoveryTest extends TestCase
                 'email' => $customer->email,
                 'password' => 'still-wrong',
             ])->assertRedirect();
-            $this->assertFalse($block->fresh()->is_active);
+            $this->assertSame(0, SecurityBlock::effective()->count());
         }
         $this->post(route('login.attempt'), [
             'email' => $customer->email,
             'password' => 'still-wrong',
         ])->assertRedirect();
-        $this->assertTrue($block->fresh()->is_active);
+        $this->assertSame(1, SecurityBlock::effective()->count());
         $this->assertSame(2, AdminAlert::count());
     }
 

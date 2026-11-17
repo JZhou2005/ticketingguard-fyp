@@ -28,8 +28,10 @@
             <img src="{{ $event->image_url }}" alt="">
             <div><h1>{{ $event->title }}</h1><p class="allocation-meta">{{ $event->starts_at->format('D, d M Y · H:i') }}<br>{{ $event->venue->name }} · {{ $event->venue->location }}</p></div>
         </div>
-        @if(str_contains(strtolower($event->venue->name.' '.$event->venue->location), 'bukit jalil'))
+        @if(str_contains(strtolower($event->venue->name), 'unifi arena'))
             @include('items.stadium-map', ['eventItems' => $eventItems, 'item' => $item])
+        @elseif(str_contains(strtolower($event->venue->name.' '.$event->venue->location), 'bukit jalil'))
+            @include('items.stadium-map-national', ['eventItems' => $eventItems, 'item' => $item])
         @else
         <div class="seat-map" aria-label="Illustrative ticket tier guide">
             <div class="map-stage">STAGE</div>

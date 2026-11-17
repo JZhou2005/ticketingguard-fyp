@@ -3,27 +3,34 @@
 namespace App\Security\Rules;
 
 use App\Models\RequestLog;
-use App\Models\BlacklistedIp;
 use App\Models\SecuritySetting;
 use App\Security\Contracts\ThreatSignalRule;
+use App\Services\IdentityBlocks;
 use Illuminate\Http\Request;
 
 class RequestVelocityRule implements ThreatSignalRule
 {
+    public function __construct(private readonly IdentityBlocks $blocks) {}
+
     public function evaluate(Request $request): ?array
     {
         [$limit, $windowSeconds, $endpointOnly] = $this->ruleFor($request);
 
-        $query = RequestLog::query()
-            ->where('ip_address', $request->ip())
-            ->where('created_at', '>=', now()->subSeconds($windowSeconds));
+        $query = RequestLog::query()->where('created_at', '>=', now()->subSeconds($windowSeconds));
+        if ($request->user()) {
+            $query->where('user_id', $request->user()->id);
+        } elseif ($request->attributes->get('security_device_id')) {
+            $query->where('security_device_id', $request->attributes->get('security_device_id'));
+        } else {
+            return null;
+        }
 
         if ($endpointOnly) {
             $query->where('endpoint', $request->path());
         }
-        $resetId = BlacklistedIp::query()->where('ip_address', $request->ip())->value('login_request_reset_id');
-        if ($resetId) $query->where('id', '>', $resetId);
-
+        if ($reset = $this->blocks->resetRequestId($request)) {
+            $query->where('id', '>', $reset);
+        }
         $count = $query->count();
         $ratio = $limit > 0 ? $count / $limit : 0;
 

@@ -11,12 +11,13 @@ use Illuminate\Support\Facades\DB;
 
 class IpAccessRestorer
 {
-    public function restore(BlacklistedIp $block, string $actor, ?Request $request = null): void
+    public function restore(BlacklistedIp $block, string $actor, ?Request $request = null, ?string $note = null): void
     {
-        DB::transaction(function () use ($block, $actor, $request): void {
+        DB::transaction(function () use ($block, $actor, $request, $note): void {
             $event = AuditLogger::record('blacklist_removed', 'medium', 'A blocked IP address was allowed to try again.', [
                 'target_ip' => $block->ip_address,
                 'actor' => $actor,
+                'admin_note' => $note,
             ], $request);
             $block->update([
                 'is_active' => false,

@@ -112,6 +112,16 @@
 .ticketing-theme .stadium-legend-item small,
 .ticketing-theme .stadium-legend-item em { color: #bac9db; }
 
+.ticketing-theme .stadium-seat-map.unifi-arena-map { background: linear-gradient(145deg,#0e1218 0%,#151b24 58%,#10151c 100%); border-color: #8d3928; color: #f8f2e8; }
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-map-heading span { color: #f1b17a; }
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-map-heading>small,
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-map-disclaimer { color: #b9c2ca; }
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-legend-item,
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-legend-item.selected { background: #19212b; border-color: #374757; color: #fff; }
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-legend-item.selected { border-color: #fff1b6; background: #302a27; }
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-legend-item small,
+.ticketing-theme .stadium-seat-map.unifi-arena-map .stadium-legend-item em { color: #b9c2ca; }
+
 /* Keep ticket data readable; only the QR image itself remains white for scanning. */
 .ticketing-theme .ticket-facts>div,
 .ticketing-theme .event-facts div { background: #17233a; border-color: #344969; }

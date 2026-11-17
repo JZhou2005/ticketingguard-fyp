@@ -32,7 +32,7 @@ class SecurityChallengeManager
             'user_id' => $request->user()->id,
             'threat_assessment_id' => $assessmentId,
             'session_hash' => $sessionHash,
-            'ip_address' => $request->ip() ?? 'unknown',
+            'ip_address' => ClientAddress::ip($request),
             'purpose' => $purpose,
             'challenge_type' => 'drag_target',
             'target_x' => random_int(390, 550),
@@ -53,7 +53,7 @@ class SecurityChallengeManager
         return $request->user()
             && $challenge->user_id === $request->user()->id
             && hash_equals($challenge->session_hash, $this->bindingHash($request))
-            && hash_equals($challenge->ip_address, $request->ip() ?? 'unknown');
+            && hash_equals($challenge->ip_address, ClientAddress::ip($request));
     }
 
     public function validCompletedChallenge(Request $request): ?SecurityChallenge

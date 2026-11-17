@@ -20,7 +20,8 @@ class AuditLogger
 
         return SecurityEvent::create([
             'user_id' => $userId ?? Auth::id(),
-            'ip_address' => $request?->ip(),
+            'security_device_id' => $request?->attributes->get('security_device_id'),
+            'ip_address' => $request ? ClientAddress::ip($request) : null,
             'event_type' => $eventType,
             'severity' => $severity,
             'description' => $description,

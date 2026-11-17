@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BlacklistedIp extends Model
 {
-    protected $fillable = ['ip_address', 'reason', 'risk_level', 'starts_at', 'ends_at', 'is_active', 'created_by', 'login_failure_reset_event_id', 'login_request_reset_id'];
+    protected $fillable = ['ip_address', 'reason', 'risk_level', 'starts_at', 'ends_at', 'is_active', 'created_by', 'login_failure_reset_event_id', 'login_request_reset_id', 'rule_code', 'escalation_level'];
 
     protected function casts(): array
     {

@@ -24,8 +24,8 @@ class SecuritySettingController extends Controller
             [
                 'id' => 'traffic',
                 'title' => 'Request traffic & blocking',
-                'description' => 'Set request caps and how repeated violations become temporary IP blocks.',
-                'keys' => ['general_request_limit', 'checkout_request_limit', 'blacklist_after_rate_limits', 'blacklist_duration_minutes'],
+                'description' => 'Set per-device/account request caps. IP blocks are a last escalation after several identities misbehave.',
+                'keys' => ['general_request_limit', 'checkout_request_limit', 'blacklist_after_rate_limits'],
             ],
             [
                 'id' => 'risk',
@@ -35,7 +35,10 @@ class SecuritySettingController extends Controller
             ],
         ];
 
-        $knownKeys = collect($groups)->flatMap(fn (array $group) => $group['keys']);
+        // Retain the legacy duration row for old deployments, but do not show a
+        // control that no longer changes the identity-aware block durations.
+        $knownKeys = collect($groups)->flatMap(fn (array $group) => $group['keys'])
+            ->push('blacklist_duration_minutes');
         $otherKeys = $settings->pluck('key')->diff($knownKeys)->values()->all();
         if ($otherKeys !== []) {
             $groups[] = [

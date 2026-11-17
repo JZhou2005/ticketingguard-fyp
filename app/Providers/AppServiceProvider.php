@@ -9,6 +9,7 @@ use App\Security\Rules\FailedLoginRule;
 use App\Security\Rules\RateLimitHistoryRule;
 use App\Security\Rules\RequestVelocityRule;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (config('security.client_ip_source') === 'railway_edge') {
+            URL::forceScheme('https');
+        }
     }
 }

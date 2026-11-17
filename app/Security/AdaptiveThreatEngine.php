@@ -4,6 +4,7 @@ namespace App\Security;
 
 use App\Models\SecuritySetting;
 use App\Models\ThreatAssessment;
+use App\Services\ClientAddress;
 use App\Security\Contracts\ThreatSignalRule;
 use Illuminate\Http\Request;
 
@@ -35,8 +36,9 @@ class AdaptiveThreatEngine
     {
         return ThreatAssessment::create([
             'user_id' => $request->user()?->id,
+            'security_device_id' => $request->attributes->get('security_device_id'),
             'session_hash' => $this->sessionHash($request),
-            'ip_address' => $request->ip() ?? 'unknown',
+            'ip_address' => ClientAddress::ip($request),
             'endpoint' => $request->path(),
             'method' => $request->method(),
             'score' => $result->score,

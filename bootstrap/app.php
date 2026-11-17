@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminOnly;
+use App\Http\Middleware\IdentifySecurityDevice;
 use App\Http\Middleware\ThreatMonitoring;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,8 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
-        $middleware->web(append: [ThreatMonitoring::class]);
+        // Railway client identity is resolved from its public edge header by
+        // ClientAddress; arbitrary forwarded-for chains are not trusted.
+        $middleware->web(append: [IdentifySecurityDevice::class, ThreatMonitoring::class]);
         $middleware->alias(['admin' => AdminOnly::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

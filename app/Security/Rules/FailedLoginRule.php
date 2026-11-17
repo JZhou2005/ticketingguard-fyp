@@ -3,23 +3,28 @@
 namespace App\Security\Rules;
 
 use App\Models\SecurityEvent;
-use App\Models\BlacklistedIp;
 use App\Models\SecuritySetting;
 use App\Security\Contracts\ThreatSignalRule;
+use App\Services\IdentityBlocks;
 use Illuminate\Http\Request;
 
 class FailedLoginRule implements ThreatSignalRule
 {
+    public function __construct(private readonly IdentityBlocks $blocks) {}
+
     public function evaluate(Request $request): ?array
     {
         $window = SecuritySetting::number('login_window_minutes', 5);
-        $resetEventId = BlacklistedIp::query()->where('ip_address', $request->ip())
-            ->value('login_failure_reset_event_id');
+        $deviceId = $request->attributes->get('security_device_id');
+        if (! $deviceId) {
+            return null;
+        }
         $failures = SecurityEvent::query()
-            ->where('ip_address', $request->ip())
+            ->where('security_device_id', $deviceId)
             ->where('event_type', 'login_failure')
             ->where('created_at', '>=', now()->subMinutes($window))
-            ->when($resetEventId, fn ($query, $id) => $query->where('id', '>', $id))
+            ->when($this->blocks->resetEventId($request),
+                fn ($query, $id) => $query->where('id', '>', $id))
             ->count();
 
         if ($failures === 0) {

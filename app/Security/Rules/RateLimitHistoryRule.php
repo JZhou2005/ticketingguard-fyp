@@ -2,22 +2,27 @@
 
 namespace App\Security\Rules;
 
-use App\Models\BlacklistedIp;
 use App\Models\SecurityEvent;
 use App\Security\Contracts\ThreatSignalRule;
+use App\Services\IdentityBlocks;
 use Illuminate\Http\Request;
 
 class RateLimitHistoryRule implements ThreatSignalRule
 {
+    public function __construct(private readonly IdentityBlocks $blocks) {}
+
     public function evaluate(Request $request): ?array
     {
+        $deviceId = $request->attributes->get('security_device_id');
+        if (! $deviceId) {
+            return null;
+        }
         $query = SecurityEvent::query()
-            ->where('ip_address', $request->ip())
+            ->where('security_device_id', $deviceId)
             ->where('event_type', 'rate_limit_trigger')
-            ->where('created_at', '>=', now()->subMinutes(10));
-
-        $resetId = BlacklistedIp::query()->where('ip_address', $request->ip())->value('login_failure_reset_event_id');
-        if ($resetId) $query->where('id', '>', $resetId);
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->when($this->blocks->resetEventId($request),
+                fn ($query, $id) => $query->where('id', '>', $id));
         $triggers = $query->count();
 
         if ($triggers === 0) {

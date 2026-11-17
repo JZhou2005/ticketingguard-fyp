@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class AdminAlert extends Model
 {
     protected $fillable = [
-        'blacklisted_ip_id', 'type', 'attempted_email', 'failed_attempts',
+        'blacklisted_ip_id', 'security_block_id', 'type', 'attempted_email', 'failed_attempts',
         'acknowledged_at', 'resolved_at',
     ];
 
@@ -22,10 +22,18 @@ class AdminAlert extends Model
         return $this->belongsTo(BlacklistedIp::class);
     }
 
+    public function securityBlock()
+    {
+        return $this->belongsTo(SecurityBlock::class);
+    }
+
     public function scopeActionable(Builder $query): Builder
     {
         return $query->whereNull('resolved_at')
-            ->whereHas('blacklistedIp', fn (Builder $query) => $query->effective());
+            ->where(function (Builder $query): void {
+                $query->whereHas('blacklistedIp', fn (Builder $blocks) => $blocks->effective())
+                    ->orWhereHas('securityBlock', fn (Builder $blocks) => $blocks->effective());
+            });
     }
 
     public function scopeUnreviewed(Builder $query): Builder

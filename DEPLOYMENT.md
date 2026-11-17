@@ -11,11 +11,11 @@ The recommended FYP setup is a persistent Laravel service plus a private MySQL s
 
 ## Railway deployment
 
-This folder does not currently contain a Git repository, so create a private GitHub repository first and push only the project files allowed by `.gitignore`.
+Deploy the reviewed GitHub commit to a test environment first. Keep its database separate from production.
 
 1. In Railway, create a new project from the private GitHub repository.
 2. Add a MySQL database service to the same Railway project.
-3. In the Laravel service, add the variables from `.env.production.example`. If the database service is not named `MySQL`, replace that name in references such as `${{MySQL.MYSQLHOST}}`.
+3. In the Laravel service, add the variables from `.env.production.example`. If the database service is not named `MySQL`, replace that name in references such as `${{MySQL.MYSQLHOST}}`. Set `APP_URL` to this environment's own public URL, not the production URL. Set `SECURITY_CLIENT_IP_SOURCE=railway_edge` only when the app is reachable through Railway's public HTTP edge; do not accept direct private HTTP ingress to the app from untrusted services.
 4. Generate the application key locally and copy the result into Railway as `APP_KEY`:
 
    ```powershell
@@ -29,13 +29,14 @@ This folder does not currently contain a Git repository, so create a private Git
    - Start: `php artisan serve --host=0.0.0.0 --port=$PORT`
    - Health check: `/up`
 
-6. Run the demonstration seed once from the Railway service shell:
+6. On a **new, empty test database only**, run the demonstration seed once from the Railway service shell:
 
    ```sh
    php artisan db:seed --force
    ```
 
-7. In Railway Networking, generate a public domain. Set `APP_URL` to that HTTPS URL if it is not already using `${{RAILWAY_PUBLIC_DOMAIN}}`.
+   Do not re-run the seeder on a populated or production database: it updates demonstration users and configuration. Normal upgrades need only the migration in step 5.
+7. In Railway Networking, generate a public domain. Confirm `APP_URL` is that environment's HTTPS URL.
 8. Test registration, login, event selection, payment simulation, adaptive challenge, successful purchase, QR verification, and admin-only pages using the public URL.
 
 ## Temporary public preview from this computer
@@ -51,7 +52,9 @@ Cloudflare prints a temporary `trycloudflare.com` address. It changes each time,
 ## Production notes
 
 - The `/up` endpoint is Laravel's health check.
-- The application trusts the hosting proxy so HTTPS URLs and client addressing work behind the platform proxy.
+- The app does **not** trust every proxy. In Railway edge mode it reads the edge-overwritten `X-Real-IP` header and ignores client-supplied `X-Forwarded-For`; without that mode it uses the direct connection address. Recheck this assumption if the hosting or ingress path changes.
+- Identity-aware controls give each browser a random first-party device cookie. IP blocks are a last escalation when several identities on a network are abusive. Previously trusted devices can bypass an automatic IP block, but not a manual block or their own device/account block.
+- Block expiry is checked on each request; no scheduled unblock job is needed. The oldest request and assessment records are pruned after 30 days, and inactive device records after 90 days.
 - MySQL must remain private; the browser never connects directly to it.
 - The payment choices are an FYP simulation and do not contact TNG, Boost, FPX, or card networks.
 - For a longer-lived deployment, add a custom domain and edge WAF/rate-limiting rules after the Railway version is stable.

@@ -3,16 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\SecurityEvent;
+use App\Models\SecurityBlock;
 use App\Models\SecuritySetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
+use Tests\UsesSecurityDevice;
 
 class AuthenticationSecurityTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UsesSecurityDevice;
 
     public function test_registration_hashes_password_and_records_audit_event(): void
     {
@@ -26,8 +28,9 @@ class AuthenticationSecurityTest extends TestCase
         $this->assertDatabaseHas('security_events', ['event_type' => 'registration', 'user_id' => $user->id]);
     }
 
-    public function test_repeated_failed_logins_dynamically_blacklist_ip(): void
+    public function test_repeated_failed_logins_block_the_device_not_everyone_on_its_ip(): void
     {
+        $this->useSecurityDevice('attacker');
         SecuritySetting::create(['key' => 'failed_login_limit', 'label' => 'Failed logins', 'value' => 3, 'unit' => 'attempts']);
         SecuritySetting::create(['key' => 'login_window_minutes', 'label' => 'Window', 'value' => 5, 'unit' => 'minutes']);
         SecuritySetting::create(['key' => 'login_attempt_limit', 'label' => 'Requests', 'value' => 10, 'unit' => 'requests']);
@@ -35,9 +38,11 @@ class AuthenticationSecurityTest extends TestCase
         foreach (range(1, 3) as $attempt) {
             $this->from('/login')->post('/login', ['email' => 'missing@example.test', 'password' => 'WrongPass1']);
         }
-        $this->assertDatabaseHas('blacklisted_ips', ['ip_address' => '127.0.0.1', 'is_active' => true]);
+        $this->assertSame(1, SecurityBlock::effective()->where('scope', 'device')->count());
+        $this->assertDatabaseCount('blacklisted_ips', 0);
         $this->assertSame(3, SecurityEvent::where('event_type', 'login_failure')->count());
-        $this->get('/')->assertForbidden();
+        $this->get('/')->assertStatus(429);
+        $this->useSecurityDevice('innocent')->get('/')->assertOk();
     }
 
     public function test_normal_user_cannot_access_admin_dashboard(): void

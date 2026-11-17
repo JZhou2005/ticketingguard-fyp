@@ -16,9 +16,9 @@ class AdminAlertController extends Controller
     public function index(): View
     {
         return view('admin.alerts', [
-            'alerts' => AdminAlert::query()->with('blacklistedIp')
+            'alerts' => AdminAlert::query()->with('blacklistedIp', 'securityBlock.device')
                 ->latest()->paginate(20),
-            'recoveryRequests' => AccessRecoveryRequest::query()->with('blacklistedIp')
+            'recoveryRequests' => AccessRecoveryRequest::query()->with('blacklistedIp', 'securityBlock.device')
                 ->latest()->paginate(20, ['*'], 'recovery_page'),
         ]);
     }
@@ -37,7 +37,8 @@ class AdminAlertController extends Controller
             $alert->update(['acknowledged_at' => now()]);
             AuditLogger::record('admin_alert_reviewed', 'low', 'Administrator reviewed a failed-login block alert.', [
                 'alert_id' => $alert->id,
-                'target_ip' => $alert->blacklistedIp->ip_address,
+                'target_ip' => $alert->blacklistedIp?->ip_address ?? $alert->securityBlock?->device?->last_ip_address,
+                'security_block_id' => $alert->security_block_id,
             ], $request);
         }
         return back()->with('success', 'Alert marked as reviewed. The IP remains blocked until you allow access or its block expires.');
