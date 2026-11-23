@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class SecurityDevice extends Model
 {
     protected $fillable = [
-        'token_hash', 'first_ip_address', 'last_ip_address', 'browser_family',
+        'token_hash', 'fingerprint_hash', 'first_ip_address', 'last_ip_address', 'browser_family',
         'os_family', 'first_seen_at', 'last_seen_at',
     ];
 

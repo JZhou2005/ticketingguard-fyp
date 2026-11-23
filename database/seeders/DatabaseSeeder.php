@@ -136,7 +136,12 @@ class DatabaseSeeder extends Seeder
             foreach ($definition['categories'] as $allocation) {
                 $category = TicketCategory::updateOrCreate(
                     ['event_id' => $event->id, 'name' => $allocation['name']],
-                    ['purchase_limit' => $allocation['limit']]
+                    [
+                        'purchase_limit' => $allocation['limit'],
+                        'allocation_zone' => str_contains(strtolower($allocation['name']), 'standing') || str_contains(strtolower($allocation['name']), 'pit')
+                            ? 'Standing area'
+                            : (str_contains(strtolower($allocation['name']), 'general admission') ? 'General admission area' : null),
+                    ]
                 );
                 Item::updateOrCreate(['name' => $definition['short'].' — '.$allocation['name']], [
                     'ticket_category_id' => $category->id,
@@ -149,6 +154,10 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // Keep the normal demo seed reproducible: reserved categories receive a
+        // consistent FYP seat map, while standing/GA categories receive named zones.
+        $this->call(DemoVenueSeatSeeder::class);
 
         Event::where('title', 'Sentinel Technology Showcase 2026')->update(['status' => 'completed']);
         Item::whereIn('name', ['Event Ticket A', 'Event Ticket B', 'Limited Product C'])->update(['is_active' => false]);

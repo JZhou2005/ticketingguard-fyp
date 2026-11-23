@@ -85,9 +85,9 @@ class CatalogExperienceTest extends TestCase
         $this->actingAs($user)->get(route('items.show', $item))
             ->assertOk()
             ->assertSee('7 tickets left')
-            ->assertSee('Admission to this VIP ticket category')
-            ->assertSee('One digital QR e-ticket per purchased ticket')
-            ->assertSee('does not assign an individual seat or row');
+            ->assertSee('Standing area')
+            ->assertSee('No assigned seat')
+            ->assertSee('Each ticket gets its own QR e-ticket in My tickets after checkout.');
     }
 
     public function test_bukit_jalil_event_uses_selectable_stadium_map_with_real_tier_counts(): void
@@ -113,8 +113,97 @@ class CatalogExperienceTest extends TestCase
             ->assertOk()
             ->assertSee('BUKIT JALIL')
             ->assertSee('stadium-seat-map')
+            ->assertSee('Illustrative section guide')
+            ->assertSee('Illustrative section U01')
+            ->assertSee('data-map-section-label="M01"', false)
+            ->assertSee('data-map-section-category="CAT 3 Reserved Seating"', false)
+            ->assertSee('Choose from the stadium guide')
             ->assertSee('11 tickets left')
             ->assertSee('44 left')
             ->assertSee('not assigned by this FYP prototype');
+    }
+
+    public function test_unifi_event_shows_illustrative_numbered_sections_and_compact_options(): void
+    {
+        $user = User::factory()->create();
+        $venue = Venue::create(['name' => 'Unifi Arena', 'location' => 'Kuala Lumpur']);
+        $event = Event::create(['venue_id' => $venue->id, 'title' => 'Unifi Demo Concert',
+            'starts_at' => now()->addMonth(), 'status' => 'on_sale']);
+
+        $items = [];
+        foreach ([
+            ['Radical Optimism VIP Lounge', 1088, 180],
+            ['CAT 1 Front Standing', 688, 1400],
+            ['CAT 3 General Admission', 298, 3000],
+        ] as [$name, $price, $stock]) {
+            $category = TicketCategory::create(['event_id' => $event->id,
+                'name' => $name, 'purchase_limit' => 4]);
+            $items[] = Item::create(['ticket_category_id' => $category->id,
+                'name' => $name, 'price' => $price, 'stock' => $stock, 'is_active' => true]);
+        }
+
+        $this->actingAs($user)->get(route('items.show', $items[0]))
+            ->assertOk()
+            ->assertSee('UNIFI ARENA')
+            ->assertSee('Illustrative map')
+            ->assertSee('data-map-section-label="A1"', false)
+            ->assertSee('data-map-section-category="Radical Optimism VIP Lounge"', false)
+            ->assertSee('data-map-section-label="VIP STANDING ZONE"', false)
+            ->assertSee('data-map-section-label="GENERAL ADMISSION ZONE"', false)
+            ->assertSee('CATEGORY OPTIONS')
+            ->assertSee('No reserved seat')
+            ->assertSee('category-wide stock')
+            ->assertSee('data-map-zoom="reset"', false)
+            ->assertSee('not guarantee the exact section', false)
+            ->assertDontSee('data-map-section-label="416"', false);
+    }
+
+    public function test_configured_unifi_map_keeps_grey_guide_sections_non_sellable(): void
+    {
+        $user = User::factory()->create();
+        $venue = Venue::create(['name' => 'Unifi Arena', 'location' => 'Kuala Lumpur']);
+        $event = Event::create(['venue_id' => $venue->id, 'title' => 'Configured Unifi Demo',
+            'starts_at' => now()->addMonth(), 'status' => 'on_sale']);
+
+        $vip = TicketCategory::create([
+            'event_id' => $event->id,
+            'name' => 'Radical Optimism VIP Lounge',
+            'purchase_limit' => 4,
+            'seat_selection_fee' => 25,
+            'layout_verified' => true,
+            'seat_sections' => [
+                ['label' => 'A1', 'type' => 'seated', 'rows' => [['label' => 'A', 'seats' => ['A01', 'A02']]]],
+                ['label' => 'A2', 'type' => 'seated', 'rows' => [['label' => 'A', 'seats' => ['A01', 'A02']]]],
+            ],
+        ]);
+        $standing = TicketCategory::create([
+            'event_id' => $event->id,
+            'name' => 'CAT 1 Front Standing',
+            'purchase_limit' => 4,
+            'allocation_zone' => 'CAT 1 Front Standing Zone',
+        ]);
+        $general = TicketCategory::create([
+            'event_id' => $event->id,
+            'name' => 'CAT 3 General Admission',
+            'purchase_limit' => 4,
+            'allocation_zone' => 'CAT 3 General Admission Zone',
+        ]);
+
+        $item = Item::create(['ticket_category_id' => $vip->id, 'name' => $vip->name, 'price' => 1088, 'stock' => 4, 'is_active' => true]);
+        Item::create(['ticket_category_id' => $standing->id, 'name' => $standing->name, 'price' => 688, 'stock' => 4, 'is_active' => true]);
+        Item::create(['ticket_category_id' => $general->id, 'name' => $general->name, 'price' => 298, 'stock' => 4, 'is_active' => true]);
+
+        $this->actingAs($user)->get(route('items.show', $item))
+            ->assertOk()
+            ->assertSee('Configured FYP demo map')
+            ->assertSee('class="unifi-illustrative-section"', false)
+            ->assertSee('data-map-section-label="A1"', false)
+            ->assertSee('data-map-section-category="Radical Optimism VIP Lounge"', false)
+            ->assertSee('data-map-section-label="CAT 1 Front Standing Zone"', false)
+            ->assertSee('data-map-section-type="Standing area · No reserved seat"', false)
+            ->assertSee('data-map-section-label="CAT 3 General Admission Zone"', false)
+            ->assertSee('data-map-section-category="CAT 3 General Admission"', false)
+            ->assertDontSee('data-map-section-label="419"', false)
+            ->assertDontSee('data-map-section-label="401"', false);
     }
 }

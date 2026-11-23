@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Item;
 use App\Services\TicketPurchaseLimitService;
+use App\Services\SeatAvailabilityService;
 use App\Services\CheckoutHoldService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
-    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits, private readonly CheckoutHoldService $holds) {}
+    public function __construct(private readonly TicketPurchaseLimitService $purchaseLimits, private readonly CheckoutHoldService $holds, private readonly SeatAvailabilityService $seats) {}
 
     public function index(Request $request): View
     {
@@ -57,7 +58,10 @@ class CatalogController extends Controller
         $item->load('ticketCategory.event.venue');
         $item->purchase_limit = $this->purchaseLimits->limitFor($item);
         $item->already_purchased = $this->purchaseLimits->purchasedQuantity(auth()->user(), $item);
-        $item->remaining_purchase_allowance = $this->purchaseLimits->remainingAllowance(auth()->user(), $item);
+        $currentCartItemId = auth()->user()->cartItems()->where('item_id', $item->id)->value('id');
+        $item->remaining_purchase_allowance = $this->seats->enabled($item->ticketCategory)
+            ? $this->purchaseLimits->remainingAllowanceExcludingCartItem(auth()->user(), $item, $currentCartItemId)
+            : $this->purchaseLimits->remainingAllowance(auth()->user(), $item);
 
         if (! $item->ticketCategory) {
             return view('items.standalone', compact('item'));
@@ -74,9 +78,24 @@ class CatalogController extends Controller
             $eventItem->loadMissing('ticketCategory');
             $eventItem->purchase_limit = $this->purchaseLimits->limitFor($eventItem);
             $eventItem->already_purchased = $this->purchaseLimits->purchasedQuantity(auth()->user(), $eventItem);
-            $eventItem->remaining_purchase_allowance = $this->purchaseLimits->remainingAllowance(auth()->user(), $eventItem);
+            $eventCartItemId = auth()->user()->cartItems()->where('item_id', $eventItem->id)->value('id');
+            $eventItem->remaining_purchase_allowance = $this->seats->enabled($eventItem->ticketCategory)
+                ? $this->purchaseLimits->remainingAllowanceExcludingCartItem(auth()->user(), $eventItem, $eventCartItemId)
+                : $this->purchaseLimits->remainingAllowance(auth()->user(), $eventItem);
+            $eventItem->seat_selection_enabled = $this->seats->enabled($eventItem->ticketCategory);
+            $eventItem->seat_exact_selection_enabled = $eventItem->seat_selection_enabled
+                && $this->seats->hasVerifiedLayout($eventItem->ticketCategory);
         });
 
-        return view('items.show', compact('item', 'eventItems'));
+        $categoryMaps = $eventItems->mapWithKeys(function (Item $eventItem): array {
+            return [$eventItem->ticket_category_id => $this->seats->mapFor($eventItem->ticketCategory)];
+        });
+
+        return view('items.show', [
+            'item' => $item,
+            'eventItems' => $eventItems,
+            'seatMap' => $this->seats->mapFor($item->ticketCategory),
+            'categoryMaps' => $categoryMaps,
+        ]);
     }
 }

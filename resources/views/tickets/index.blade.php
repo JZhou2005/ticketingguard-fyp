@@ -7,7 +7,7 @@
 @forelse($tickets as $ticket)
     <a class="ticket-card" href="{{ route('tickets.show', $ticket) }}">
         <span class="ticket-stub">{{ strtoupper(substr($ticket->id, 0, 8)) }}</span>
-        <div><small>{{ $ticket->orderItem->order->reference }}</small><h2>{{ $ticket->orderItem->item_name }}</h2><p>Issued {{ $ticket->issued_at->format('d M Y, H:i') }}</p></div>
+        <div><small>{{ $ticket->orderItem->order->reference }}</small><h2>{{ $ticket->orderItem->item_name }}</h2><p>{{ $ticket->locationSummary() }}</p><p>Issued {{ $ticket->issued_at->format('d M Y, H:i') }}</p></div>
         <span class="status {{ $ticket->status === 'valid' ? 'completed' : 'rolled_back' }}">{{ $ticket->status }}</span>
     </a>
 @empty

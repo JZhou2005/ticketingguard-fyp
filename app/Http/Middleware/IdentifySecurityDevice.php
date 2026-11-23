@@ -36,6 +36,17 @@ class IdentifySecurityDevice
             ],
         );
 
+        $fingerprint = $request->cookie('tg_fp');
+        $fingerprintMismatch = false;
+        if (is_string($fingerprint) && preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint)) {
+            if ($device->fingerprint_hash && ! hash_equals($device->fingerprint_hash, $fingerprint)) {
+                $fingerprintMismatch = true;
+            } elseif (! $device->fingerprint_hash) {
+                $device->update(['fingerprint_hash' => $fingerprint]);
+            }
+        }
+        $request->attributes->set('fingerprint_mismatch', $fingerprintMismatch);
+
         if ($device->last_ip_address !== $ip || $device->last_seen_at->lt(now()->subMinutes(5))) {
             $device->update(['last_ip_address' => $ip, 'last_seen_at' => now(), 'browser_family' => $browser, 'os_family' => $os]);
         }

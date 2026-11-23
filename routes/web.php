@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BlacklistController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SecuritySettingController;
 use App\Http\Controllers\Admin\SecurityBlockController;
+use App\Http\Controllers\Admin\RiskAssessmentController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\TicketLimitController;
 use App\Http\Controllers\Auth\LoginController;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/{item}', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+    Route::patch('/cart/items/{cartItem}/seats', [CartController::class, 'updateSeats'])->name('cart.seats.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.process');
     Route::get('/pending-checkouts', [PendingCheckoutController::class, 'index'])->name('pending.index');
@@ -47,6 +49,8 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/pending-checkouts/{hold}', [PendingCheckoutController::class, 'cancel'])->name('pending.cancel');
     Route::post('/pending-checkouts/{hold}/expire', [PendingCheckoutController::class, 'expire'])->name('pending.expire');
     Route::get('/orders/{order}/success', [CheckoutController::class, 'success'])->name('checkout.success');
+    Route::get('/orders/{order}/receipt', [CheckoutController::class, 'receipt'])->name('checkout.receipt');
+    Route::get('/orders/{order}/tickets.pdf', [CheckoutController::class, 'ticketPdf'])->name('checkout.tickets.pdf');
     Route::get('/security/challenges/{challenge}', [SecurityChallengeController::class, 'show'])->name('security.challenge.show');
     Route::post('/security/challenges/{challenge}/verify', [SecurityChallengeController::class, 'verify'])->name('security.challenge.verify');
     Route::get('/my-tickets', [TicketController::class, 'index'])->name('tickets.index');
@@ -54,11 +58,18 @@ Route::middleware('auth')->group(function (): void {
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
-        Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist');
+        Route::get('/dashboard/data', [DashboardController::class, 'data'])
+            ->middleware('throttle:admin-read')->name('dashboard.data');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->middleware('throttle:admin-read')->name('audit-logs');
+        Route::get('/risk-assessments', [RiskAssessmentController::class, 'index'])
+            ->middleware('throttle:admin-read')->name('risk-assessments');
+        Route::get('/blacklist', [BlacklistController::class, 'index'])
+            ->middleware('throttle:admin-read')->name('blacklist');
         Route::get('/blacklist/{blacklistedIp}', [BlacklistController::class, 'show'])->name('blacklist.show');
         Route::get('/alerts', [AdminAlertController::class, 'index'])->name('alerts.index');
-        Route::get('/alerts/summary', [AdminAlertController::class, 'summary'])->name('alerts.summary');
+        Route::get('/alerts/summary', [AdminAlertController::class, 'summary'])
+            ->middleware('throttle:admin-read')->name('alerts.summary');
         Route::post('/alerts/{alert}/acknowledge', [AdminAlertController::class, 'acknowledge'])->name('alerts.acknowledge');
         Route::post('/alerts/recovery/{recovery}/acknowledge', [AdminAlertController::class, 'acknowledgeRecovery'])->name('alerts.recovery.acknowledge');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');

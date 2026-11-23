@@ -11,7 +11,7 @@
     <article class="pending-card" data-expires-at="{{ $hold->expires_at->toIso8601String() }}">
         <div class="pending-card-top"><span class="pending-pill">● Pending verification</span><strong class="pending-clock" aria-live="off">--:-- remaining</strong></div>
         <h2>{{ count($hold->lines) === 1 ? $hold->lines[0]['item_name'] : count($hold->lines).' ticket categories' }}</h2>
-        <p>{{ collect($hold->lines)->sum('quantity') }} ticket(s) · RM {{ number_format(collect($hold->lines)->sum(fn ($line) => $line['unit_price'] * $line['quantity']), 2) }}</p>
+        <p>{{ collect($hold->lines)->sum('quantity') }} ticket(s) · RM {{ number_format(collect($hold->lines)->sum(fn ($line) => ($line['unit_price'] * $line['quantity']) + ($line['seat_fee'] ?? 0)), 2) }}</p>
         <p class="pending-note">Each verification attempt lasts 30 seconds. You can retry while the 10-minute allocation is active. Payment is simulated; no e-ticket has been issued yet.</p>
         <div class="pending-actions">
             <form method="POST" action="{{ route('pending.retry', $hold) }}">@csrf<button class="button accent" type="submit">{{ $hold->challenge->expires_at->isPast() ? 'Retry verification' : 'Continue verification' }}</button></form>

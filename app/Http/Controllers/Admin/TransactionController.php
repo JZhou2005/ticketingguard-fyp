@@ -13,7 +13,7 @@ class TransactionController extends Controller
     {
         $validated = $request->validate(['status' => ['nullable', 'in:processing,completed,rolled_back']]);
         return view('admin.transactions', [
-            'orders' => Order::with(['user', 'items'])
+                'orders' => Order::with(['user', 'items'])
                 ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest()->paginate(20)->withQueryString(),
         ]);

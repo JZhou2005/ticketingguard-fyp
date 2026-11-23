@@ -27,3 +27,445 @@
 .unifi-arena-map .stadium-map-heading span{color:#f1b17a}.unifi-arena-map .stadium-map-heading h2{color:#fff;font-size:25px;letter-spacing:.06em;text-transform:uppercase}.unifi-arena-map .stadium-map-heading>small{color:#c5b8aa}
 .unifi-arena-map svg{max-height:640px}.unifi-shell{fill:#0f141b;stroke:#8b3829;stroke-width:2}.unifi-bowl{fill:#161d26;stroke:#4e3e3c;stroke-width:2}.unifi-stage{fill:#e8e6df;stroke:#fff;stroke-width:1}.unifi-stage-label{fill:#23272e;font-size:13px;font-weight:900;letter-spacing:.12em}.unifi-zone{stroke:#131820;stroke-width:2.5;transition:filter .16s,stroke-width .16s}.unifi-zone.floor{fill:#d9563e}.unifi-zone.lower{fill:#4c987f}.unifi-zone.middle{fill:#3677b8}.unifi-zone.upper{fill:#db4f3a}.unifi-zone:hover{filter:brightness(1.18);stroke:#fff;stroke-width:4}.unifi-zone.selected{stroke:#fff1b6;stroke-width:5;filter:drop-shadow(0 0 5px rgba(255,224,146,.65))}.unifi-zone-label{fill:#fff;font-size:12px;font-weight:900;letter-spacing:.03em;pointer-events:none}.unifi-direction-label{fill:#9ba8b5;font-size:10px;font-weight:800;letter-spacing:.16em}.unifi-arena-map .legend-swatch.floor{background:#d9563e}.unifi-arena-map .legend-swatch.lower{background:#4c987f}.unifi-arena-map .legend-swatch.middle{background:#3677b8}.unifi-arena-map .legend-swatch.upper{background:#db4f3a}.unifi-arena-map .stadium-legend-item,.unifi-arena-map .stadium-legend-item.selected{background:#19212b;border-color:#374757;color:#fff}.unifi-arena-map .stadium-legend-item.selected{border-color:#fff1b6;background:#302a27}.unifi-arena-map .stadium-legend-item small,.unifi-arena-map .stadium-legend-item em{color:#b9c2ca}.unifi-arena-map .stadium-map-disclaimer{color:#aeb8c1}
 @media(max-width:600px){.unifi-arena-map .stadium-map-heading h2{font-size:21px}.unifi-arena-map .unifi-zone-label{font-size:11px}}
+
+.seat-selection-card{margin:18px 0 0;padding:15px;border:1px solid #d8dce8;border-radius:13px;background:#f7f5ff}.seat-selection-heading{display:flex;justify-content:space-between;gap:12px;align-items:start}.seat-selection-heading strong,.seat-selection-heading small{display:block}.seat-selection-heading strong{color:#24213a;font-size:14px}.seat-selection-heading small{margin-top:3px;color:#6c7082;font-size:11px}.seat-selection-heading>b{white-space:nowrap;color:#5535a8;font-size:11px}.seat-selection-modes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.seat-selection-modes label{display:flex;align-items:center;gap:7px;color:#32324a;font-size:12px;font-weight:700}.seat-selection-modes input{width:auto}.seat-grid{display:grid;gap:5px;margin-top:14px;max-height:255px;overflow:auto;padding:8px;border:1px solid #dcd8ec;border-radius:9px;background:#fff}.seat-row{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:5px}.seat-row>span{color:#6d6781;font-size:10px;font-weight:800}.seat-row>div{display:flex;gap:4px;flex-wrap:wrap}.seat-choice{display:inline-flex!important;align-items:center;justify-content:center;width:25px;height:23px;margin:0!important;border:1px solid #b9c6d8;border-radius:5px;background:#f1f8f4;color:#2a5d45!important;font-size:9px!important;font-weight:800!important;cursor:pointer}.seat-choice input{position:absolute;opacity:0;width:1px!important;height:1px}.seat-choice:has(input:checked){border-color:#5b32bd;background:#6b48ce;color:#fff!important;box-shadow:0 0 0 2px rgba(107,72,206,.18)}.seat-choice.unavailable{background:#e7e8ed;color:#9698a2!important;border-color:#d5d6dc;cursor:not-allowed;text-decoration:line-through}.seat-selection-summary{margin:10px 0 0;color:#5b5c72;font-size:11px}.seat-selection-summary.warning{color:#a34e24;font-weight:800}
+@media(max-width:600px){.seat-selection-heading{display:block}.seat-selection-heading>b{display:block;margin-top:6px}.seat-choice{width:23px;height:22px}}
+.risk-simulator{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding:11px 13px;border:1px solid #d5d8e4;border-radius:9px;background:#f2f3f8;color:#4a5266;font-size:11px}.risk-simulator strong{margin-left:auto;color:#2b6f50;font-size:15px}.risk-simulator b{padding:4px 7px;border-radius:12px;background:#e5f5eb;color:#287140;font-size:10px;letter-spacing:.05em}.risk-simulator.elevated{border-color:#e4bf80;background:#fff7e8}.risk-simulator.elevated strong{color:#a05d14}.risk-simulator.elevated b{background:#ffe7bd;color:#89510b}
+
+/* Quantity-first allocation flow. The hidden input remains the server-submitted source of truth. */
+#ticket-quantity{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}.quantity-dialog{width:min(470px,calc(100% - 28px));padding:0;border:0;border-radius:18px;background:transparent;color:#172033}.quantity-dialog::backdrop{background:rgba(6,13,24,.76);backdrop-filter:blur(3px)}.quantity-dialog-card{position:relative;padding:30px;border:1px solid #d9d4ed;border-radius:18px;background:#fbfaff;box-shadow:0 20px 60px rgba(5,12,25,.35)}.quantity-dialog-card h1{margin:0;color:#172033;font-size:31px}.quantity-dialog-note{margin:9px 0 22px;color:#627087;line-height:1.5}.dialog-close{position:absolute;top:12px;right:15px;border:0;background:transparent;color:#64728a;font-size:25px;cursor:pointer}.quantity-options{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.quantity-option{min-height:47px;border:1px solid #cfd5e2;border-radius:10px;background:#fff;color:#26334b;font-size:15px;font-weight:800;cursor:pointer}.quantity-option:hover,.quantity-option.selected{border-color:#603cc1;background:#1a2130;color:#fff;box-shadow:0 0 0 3px rgba(96,60,193,.14)}.quantity-six-plus{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;color:#536279;font-size:12px;font-weight:800}.quantity-six-plus input{width:110px;padding:10px;border:1px solid #cfd5e2;border-radius:8px;background:#fff;color:#172033}.quantity-continue{width:100%;margin-top:20px}.quantity-dialog-limit{display:block;margin-top:10px;color:#78859a;font-size:11px;text-align:center}.tier-list-heading>div:first-child{display:grid;gap:3px}.quantity-selector{display:flex;align-items:center;gap:8px}.quantity-selector label{margin:0;color:#68738a;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.quantity-selector select,.quantity-selector input{width:auto;min-width:104px;padding:8px 27px 8px 10px;border:1px solid #c9d0dd;border-radius:8px;background:#fff;color:#172033;font-weight:800}.quantity-selector input{width:84px;min-width:0;padding-right:8px}.tier-option.tier-not-fit{opacity:.42;filter:grayscale(.9);cursor:not-allowed;pointer-events:none}.tier-option.tier-not-fit .tier-stock{background:#e8eaee;color:#7a8290}.allocation-purchase-form{padding-bottom:12px}.seat-picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:9px 10px;border:1px solid #d6dce8;border-radius:9px;background:#eef2f7;color:#57667b;font-size:11px;font-weight:800}.seat-picker-toolbar>div{display:flex;gap:5px}.seat-zoom-button{min-width:31px;height:29px;border:1px solid #bdc8d8;border-radius:6px;background:#fff;color:#36445a;font-weight:800;cursor:pointer}.seat-grid-viewport{max-height:455px;margin-top:9px;overflow:auto;padding:13px;border:1px solid #cbd4df;border-radius:11px;background:#edf1f5;outline:none}.seat-grid-viewport:focus{box-shadow:0 0 0 3px rgba(42,147,173,.2)}.seat-grid{width:max-content;min-width:100%;max-height:none;margin:0;overflow:visible;background:#fff;transform-origin:top left}.seat-row{min-height:39px}.seat-row-not-fit{opacity:.32}.seat-row-not-fit>span:after{content:' · no group fit';font-weight:500}.seat-choice{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:35px;height:32px;margin:0 3px 3px 0!important;padding:0;border:1px solid #aebdce;border-radius:6px;background:#fff;color:#25364b!important;font-size:10px!important;font-weight:800!important;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.seat-choice:hover:not(:disabled){transform:translateY(-1px);border-color:#1b9eae}.seat-choice span{pointer-events:none}.seat-choice b{display:none;position:absolute;right:2px;bottom:1px;color:#fff;font-size:8px;line-height:1}.seat-choice.selected{border-color:#111b2a;background:#111b2a;color:#fff!important;box-shadow:0 0 0 2px rgba(17,27,42,.18)}.seat-choice.selected b{display:block}.seat-choice.unavailable,.seat-choice:disabled{background:repeating-linear-gradient(135deg,#d9dde3 0,#d9dde3 4px,#eef0f3 4px,#eef0f3 8px);border-color:#c2c8d2;color:#7d8795!important;cursor:not-allowed}.seat-choice.seat-not-fit:not(.selected){background:#e3e7ec;color:#8a94a1!important;border-color:#d1d7df;cursor:not-allowed}.best-seat-button{margin-top:10px}.seat-selection-summary{min-height:18px;outline:none}.sticky-selection-bar{position:sticky;bottom:12px;z-index:5;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:16px;margin-top:18px;padding:13px 15px;border:1px solid #bdc8d9;border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 10px 28px rgba(26,37,55,.16);backdrop-filter:blur(8px)}.sticky-selection-bar>div{min-width:0}.sticky-selection-bar span,.sticky-selection-bar strong,.sticky-selection-bar small{display:block}.sticky-selection-bar span{color:#6b7890;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.sticky-selection-bar strong{margin-top:3px;color:#172033;font-size:16px}.sticky-selection-bar small{margin-top:2px;overflow:hidden;color:#69788f;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.sticky-selection-bar button{white-space:nowrap}.sticky-selection-bar button:disabled{opacity:.46;cursor:not-allowed}
+@media(max-width:650px){.quantity-options{grid-template-columns:repeat(3,1fr)}.tier-list-heading{align-items:flex-start;display:block}.quantity-selector{margin-top:10px}.quantity-selector select{width:100%}.seat-picker-toolbar{display:block}.seat-picker-toolbar>div{margin-top:7px}.sticky-selection-bar{grid-template-columns:1fr 1fr;gap:10px}.sticky-selection-bar button{grid-column:1 / -1;width:100%}}
+
+/* Section-first layout: the map is the primary surface and the right side shows group-fit choices. */
+@media(min-width:1101px){.allocation-layout{grid-template-columns:minmax(0,1.55fr) minmax(480px,.95fr);align-items:start}.event-intelligence-panel{position:sticky;top:18px}.event-intelligence-panel .stadium-seat-map{min-height:760px}.event-intelligence-panel .unifi-arena-map svg{min-height:650px}}
+.section-results-panel{margin-top:18px;padding:15px;border:1px solid #d7dce7;border-radius:14px;background:#f4f6fa}.section-results-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}.section-results-heading h3{margin:2px 0 0;color:#172033;font-size:18px}.section-results-heading>span{color:#68778d;font-size:11px;font-weight:800;text-align:right}.section-results-help{margin:8px 0 12px;color:#65738a;font-size:11px;line-height:1.45}.section-option-list{display:grid;gap:8px;max-height:275px;overflow-y:auto;padding:2px 3px 3px}.section-option-card{display:grid;grid-template-columns:35px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid #d4dbe6;border-radius:10px;background:#fff;color:#24334a;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s,opacity .15s}.section-option-card:hover:not(:disabled){border-color:#6d4ac5;box-shadow:0 3px 10px rgba(70,47,139,.1)}.section-option-card.selected{border:2px solid #6734cb;background:#f3eeff;box-shadow:0 0 0 3px rgba(103,52,203,.12)}.section-option-card:disabled,.section-option-card.section-not-fit{opacity:.42;cursor:not-allowed}.section-option-marker{display:flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:9px;background:#e9edf3;color:#4d5d74;font-size:13px;font-weight:900}.section-option-card.selected .section-option-marker{background:#121c2b;color:#fff}.section-option-copy strong,.section-option-copy small,.section-option-price,.section-option-price small{display:block}.section-option-copy strong{font-size:13px}.section-option-copy small{margin-top:2px;color:#68788c;font-size:10px}.section-option-price{color:#172033;font-size:13px;font-weight:900;text-align:right}.section-option-price small{margin-top:2px;color:#75839a;font-size:9px;font-weight:600}.unifi-arena-map.has-active-section a[data-map-group]:not([data-map-group=""]):not(.map-section-active) .unifi-zone{opacity:.28}.unifi-arena-map a.map-section-active .unifi-zone{fill:#6740d3!important;stroke:#fff0ad;stroke-width:5;filter:drop-shadow(0 0 7px rgba(103,64,211,.75))}.unifi-arena-map a.map-section-active .unifi-zone-label{font-size:14px;fill:#fff}.unifi-arena-map .stadium-map-heading h2{font-size:29px}.unifi-arena-map .stadium-map-disclaimer{max-width:760px;margin-left:auto;margin-right:auto}
+@media(max-width:1100px){.section-option-list{max-height:220px}.event-intelligence-panel .stadium-seat-map svg{min-height:480px}}
+
+/* Supervisor layout pass: large map, readable option cards, one right-side scroll surface. */
+.allocation-page .page-shell{max-width:1600px;padding-bottom:72px}.event-purchase-header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:12px 0 16px;padding:16px 20px;border:1px solid #2e3d58;border-radius:16px;background:#101a2c;color:#fff}.event-purchase-identity{display:flex;align-items:center;gap:16px;min-width:0}.event-purchase-identity>img{width:68px;height:68px;flex:none;object-fit:cover;border-radius:12px;background:#263650}.event-purchase-identity h1{margin:2px 0 4px;color:#fff;font-size:clamp(22px,2.5vw,32px);line-height:1.1}.event-purchase-identity p:not(.eyebrow){margin:0;color:#b8c6d9;font-size:16px}.event-purchase-actions{display:flex;align-items:center;gap:10px;flex:none}.event-purchase-actions select{min-width:260px;min-height:44px;padding:10px 12px;border:1px solid #475975;border-radius:9px;background:#17243a;color:#fff;font-size:14px}.allocation-layout{grid-template-columns:minmax(0,1.5fr) minmax(460px,1fr);height:calc(100vh - 235px);min-height:650px;gap:18px;align-items:stretch}.event-intelligence-panel{min-height:0;display:flex;flex-direction:column;gap:12px}.event-intelligence-panel .stadium-seat-map{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:20px;overflow:hidden}.event-intelligence-panel .stadium-seat-map svg{width:100%;height:100%;min-height:0;max-height:none;flex:1}.purchase-allocation-panel{min-height:0;overflow-y:auto;overflow-x:hidden;padding:24px;border:1px solid #dbe1eb;border-radius:18px;background:#f8fafc;color:#172033;scrollbar-width:thin}.purchase-allocation-panel h2{font-size:28px}.tier-list-heading{margin:0 0 12px;align-items:center}.tier-list-heading h2{margin:0;color:#172033;font-size:28px}.tier-list-heading span{font-size:16px}.ticket-filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.ticket-filter-chip{min-height:40px;padding:8px 14px;border:1px solid #cbd5e3;border-radius:999px;background:#fff;color:#33435a;font-size:16px;font-weight:700;cursor:pointer}.ticket-filter-chip:hover,.ticket-filter-chip.selected{border-color:#19b8c3;background:#102536;color:#fff}.filter-trigger{width:44px;height:44px;border:1px solid #b7c4d5;border-radius:9px;background:#fff;color:#172033;font-size:22px;cursor:pointer}.ticket-option-list{display:grid;gap:16px;overflow:visible;padding:0}.ticket-option-card{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:16px;min-height:120px;padding:16px;border:1px solid #d1dae6;border-radius:16px;background:#fff;color:#172033;text-decoration:none;transition:border-color .16s,box-shadow .16s,opacity .16s,transform .16s}.ticket-option-card:hover{border-color:#18b8c5;box-shadow:0 5px 18px rgba(13,132,151,.15);transform:translateY(-1px)}.ticket-option-card.selected{border:2px solid #16b8c5;box-shadow:0 0 0 4px rgba(22,184,197,.12)}.ticket-option-card.tier-not-fit{opacity:.5;filter:grayscale(.25);cursor:not-allowed;pointer-events:none}.ticket-option-thumb{display:flex;align-items:center;justify-content:center;width:112px;height:84px;overflow:hidden;border-radius:11px;background:var(--tier-colour);color:#fff;font-size:26px;font-weight:900}.ticket-option-thumb img{width:100%;height:100%;object-fit:cover}.ticket-option-copy{min-width:0}.ticket-option-copy strong,.ticket-option-copy>span,.ticket-option-copy em,.ticket-option-copy b{display:block}.ticket-option-copy strong{font-size:19px;line-height:1.25}.ticket-option-copy>span{margin-top:3px;color:#4d5e73;font-size:16px;line-height:1.35}.ticket-option-copy em{min-height:20px;margin-top:2px;color:#c3493b;font-size:14px;font-style:normal;font-weight:800}.ticket-option-copy b{width:max-content;margin-top:7px;padding:4px 9px;border-radius:999px;background:#e5f6eb;color:#237343;font-size:14px}.ticket-option-copy b.low{background:#ffe6e0;color:#b73e2e}.ticket-option-price{text-align:right}.ticket-option-price strong{color:#172033;font-size:24px;line-height:1.1}.ticket-option-price small{margin-top:5px;color:#68788c;font-size:14px}.ticket-list-note{margin:12px 0;color:#68778d;font-size:14px}.info-button{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid #8c9aae;border-radius:50%;background:transparent;color:#607188;font-weight:900;cursor:help}.section-results-panel{margin-top:12px}.section-results-help{font-size:14px}.section-option-list{max-height:none;overflow:visible}.section-option-card{min-height:58px;padding:11px}.ticket-detail-view{margin-top:12px;padding:14px;border:1px solid #d3dce7;border-radius:14px;background:#eef2f7}.ticket-detail-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ticket-detail-header h3{margin:0;color:#172033;font-size:20px}.ticket-detail-header>span{margin-left:auto;color:#63748a;font-size:14px;font-weight:800}.detail-back-button{width:42px;height:42px;border:1px solid #bdc9d9;border-radius:9px;background:#fff;color:#172033;font-size:30px;line-height:1;cursor:pointer}.seat-selection-card{margin:0;background:#fff}.seat-grid-viewport{max-height:none;overflow:visible}.seat-choice{width:40px;height:40px;font-size:14px!important}.seat-row>div{gap:3px}.seat-selection-modes label{min-height:44px;padding:8px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:14px}.seat-selection-modes input{accent-color:#111b2a}.sticky-selection-bar{position:fixed;right:0;bottom:0;left:0;z-index:30;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;min-height:68px;margin:0;padding:10px max(24px,calc((100vw - 1560px)/2));border:0;border-top:1px solid #345066;border-radius:0;background:rgba(11,25,40,.97);box-shadow:0 -8px 24px rgba(0,0,0,.18)}.sticky-selection-bar span{color:#9cb4c6;font-size:12px}.sticky-selection-bar strong{color:#fff;font-size:20px}.sticky-selection-bar small{color:#b5c8d4;font-size:14px}.sticky-selection-bar button{min-height:48px;padding:10px 28px;font-size:16px}.checkout-preview,.selected-allocation-summary,.limit-callout{display:none}.security-tools-drawer{flex:none;border:1px solid #31445e;border-radius:12px;background:#101a2b;color:#fff}.security-tools-drawer summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:10px 14px;cursor:pointer;list-style:none}.security-tools-drawer summary::-webkit-details-marker{display:none}.security-tools-drawer summary span{font-size:16px;font-weight:800}.security-tools-drawer summary small{color:#9fb2c8;font-size:14px}.security-tools-content{padding:0 14px 14px}.security-tools-content .telemetry-block,.security-tools-content .simulation-switch,.security-tools-content .about-guard{margin-top:10px}.security-tools-content .simulation-switch{font-size:14px}.security-tools-content .simulation-switch small{font-size:13px}.stadium-legend{display:flex;flex-wrap:nowrap;gap:8px;overflow:hidden;margin-top:10px}.stadium-legend-item{flex:1;min-width:0;padding:8px!important}.stadium-legend-item small,.stadium-legend-item strong,.stadium-legend-item em{font-size:14px!important}.stadium-legend-item em{font-size:12px!important}.map-zoom-controls{position:absolute;top:18px;right:18px;z-index:4;display:grid;overflow:hidden;border:1px solid #c6d0dd;border-radius:9px;background:#fff;box-shadow:0 3px 12px rgba(20,31,48,.16)}.map-zoom-controls button{width:42px;height:38px;border:0;border-bottom:1px solid #d8e0e8;background:#fff;color:#172033;font-size:23px;cursor:pointer}.map-zoom-controls button:last-child{border-bottom:0}.unifi-price-pin{pointer-events:none}.unifi-price-pin rect{fill:#fff;stroke:#d5dce5;stroke-width:1}.unifi-price-pin text:first-of-type{fill:#172033;font-size:10px;font-weight:900}.unifi-price-pin text:last-of-type{fill:#bd4437;font-size:8px;font-weight:800}.unifi-arena-map a.map-tier-not-fit .unifi-zone{opacity:.2;filter:grayscale(1)}.unifi-arena-map a.map-tier-hover .unifi-zone{stroke:#18b8c5;stroke-width:5;filter:drop-shadow(0 0 7px rgba(24,184,197,.75))}
+@media(max-width:1024px){.allocation-page .page-shell{padding-bottom:84px}.event-purchase-header{display:block}.event-purchase-actions{margin-top:14px;justify-content:space-between}.allocation-layout{display:block;height:auto;min-height:0}.event-intelligence-panel{position:relative}.event-intelligence-panel .stadium-seat-map{height:45vh;min-height:390px}.purchase-allocation-panel{margin-top:16px;overflow:visible}.ticket-option-list{overflow:visible}.sticky-selection-bar{padding:10px 14px}.stadium-legend{flex-wrap:wrap}.stadium-legend-item{flex:1 1 140px}}
+
+/* Make the map and ticket choices readable at a normal desktop viewport. */
+.event-intelligence-panel .unifi-arena-map svg{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0!important;max-width:none!important;max-height:none!important;flex:1 1 auto}
+.event-intelligence-panel .unifi-arena-map .stadium-legend{flex:none;min-height:48px;max-height:48px;margin-top:8px}
+.event-intelligence-panel .unifi-arena-map .stadium-legend-item{display:flex!important;align-items:center;gap:8px;height:44px;min-height:44px;padding:6px 10px!important}
+.event-intelligence-panel .unifi-arena-map .legend-swatch{width:18px;height:18px;flex:0 0 18px}
+.event-intelligence-panel .unifi-arena-map .stadium-legend-item small,.event-intelligence-panel .unifi-arena-map .stadium-legend-item strong{font-size:14px!important;line-height:1.1}
+.event-intelligence-panel .unifi-arena-map .stadium-legend-item em{font-size:12px!important;line-height:1.1}
+.unifi-price-pin text:first-of-type{font-size:12px!important}.unifi-price-pin text:last-of-type{font-size:10px!important}
+.unifi-arena-map .stadium-map-heading>small{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket-option-copy strong{font-size:20px}.ticket-option-copy>span{font-size:17px}.ticket-option-copy b{font-size:15px}.ticket-option-price strong{font-size:26px}
+@media(max-width:600px){.event-purchase-header{padding:13px}.event-purchase-identity>img{width:52px;height:52px}.event-purchase-identity h1{font-size:22px}.event-purchase-identity p:not(.eyebrow){font-size:14px}.event-purchase-actions{display:block}.event-purchase-actions select{width:100%;margin-top:8px}.purchase-allocation-panel{padding:16px;border-radius:13px}.ticket-option-card{grid-template-columns:76px minmax(0,1fr);gap:11px;padding:12px}.ticket-option-thumb{width:76px;height:70px}.ticket-option-price{grid-column:2;text-align:left}.ticket-option-price strong{font-size:22px}.section-option-card{grid-template-columns:31px minmax(0,1fr) auto}.sticky-selection-bar{grid-template-columns:1fr 1fr;padding:8px 10px}.sticky-selection-bar strong{font-size:16px}.sticky-selection-bar small{font-size:12px}.sticky-selection-bar button{grid-column:1 / -1;width:100%}.seat-choice{width:40px;height:40px}}
+
+/* Ticket allocation: keep the arena fixed while only ticket choices scroll. */
+.allocation-page .page-shell{max-width:1900px}
+.allocation-layout{height:calc(100vh - 250px);min-height:520px;grid-template-columns:minmax(0,1.75fr) minmax(420px,.85fr);align-items:stretch;gap:20px}
+.event-intelligence-panel{position:relative;top:auto;min-width:0;min-height:0;height:100%;overflow:hidden}
+.event-intelligence-panel .stadium-seat-map{display:flex;height:100%;min-height:0;padding:20px;overflow:hidden;flex-direction:column}
+.event-intelligence-panel .stadium-seat-map svg,.event-intelligence-panel .unifi-arena-map svg{display:block;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto;flex:1 1 auto}
+.purchase-allocation-panel{height:100%;max-height:none;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;min-width:0}
+.allocation-method-card{margin-top:18px;padding:20px;border:1px solid #ccd9e5;border-radius:16px;background:#fff;box-shadow:0 4px 18px rgba(15,37,57,.06)}
+.allocation-method-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.allocation-method-heading h3{margin:3px 0 0;color:#142337;font-size:21px;line-height:1.2}
+.allocation-method-help{color:#607086;font-size:13px;text-align:right}
+.allocation-method-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.allocation-method-option{display:flex;align-items:flex-start;gap:11px;min-height:122px;padding:16px;border:2px solid #d5deea;border-radius:13px;background:#f8fafc;color:#203249;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.allocation-method-option:hover,.allocation-method-option:focus-within{border-color:#21aab8}
+.allocation-method-option.selected{border-color:#129eaf;background:#eaf9fb;box-shadow:0 0 0 3px rgba(18,158,175,.12)}
+.allocation-method-option input{flex:none;width:19px;height:19px;margin:2px 0 0;accent-color:#087f91}
+.allocation-method-option>span{display:block;min-width:0}
+.allocation-method-option strong{display:block;font-size:16px;line-height:1.3}
+.allocation-method-option em{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:999px;background:#d5f4e5;color:#176b45;font-size:12px;font-style:normal;white-space:nowrap}
+.allocation-method-option[data-allocation-option="own"] em{background:#e6ddff;color:#5631a5}
+.allocation-method-option small{display:block;margin-top:7px;color:#53677d;font-size:13px;line-height:1.4}
+.auto-allocation-preview[hidden],.section-results-panel[hidden],.seat-picker-toolbar[hidden],.best-seat-button[hidden],.seat-grid-viewport[hidden],.seat-row[hidden]{display:none!important}
+.auto-allocation-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px;border:1px solid #bfdfdf;border-radius:12px;background:#f0f9f8}
+.auto-allocation-preview>div{min-width:0}
+.auto-allocation-preview span,.auto-allocation-preview strong,.auto-allocation-preview small{display:block}
+.auto-allocation-preview span{color:#447071;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.auto-allocation-preview strong{margin-top:4px;color:#152d35;font-size:18px;overflow-wrap:anywhere}
+.auto-allocation-preview small{margin-top:5px;color:#56717a;font-size:12px;line-height:1.4}
+.auto-allocation-preview .button{flex:none;white-space:nowrap}
+.allocation-price-breakdown{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #dce5ec}
+.allocation-price-breakdown>span{display:flex;justify-content:space-between;gap:16px;color:#53677d;font-size:14px}
+.allocation-price-breakdown strong{color:#193049;font-weight:800}
+.allocation-price-breakdown .allocation-price-total{padding-top:9px;border-top:1px solid #dce5ec;color:#142337;font-size:17px;font-weight:800}
+.allocation-price-total strong{font-size:21px}
+.open-seat-plan-button{margin:0 0 12px}
+.seat-detail-dialog{position:fixed;inset:0;width:min(1050px,calc(100vw - 32px));max-width:none;max-height:min(90vh,900px);margin:auto;padding:20px;border:1px solid #bfd2df;border-radius:18px;background:#f8fbfd;box-shadow:0 24px 80px rgba(2,13,24,.45);color:#142337;overflow:auto}
+.seat-detail-dialog:not([open]){display:none}
+.seat-detail-dialog::backdrop{background:rgba(3,13,27,.74);backdrop-filter:blur(3px)}
+.seat-detail-dialog .ticket-detail-header{margin-bottom:14px}
+.seat-detail-dialog .ticket-detail-header h3{font-size:25px}
+.seat-detail-dialog .seat-selection-card{padding:18px;border:1px solid #d8e2eb;border-radius:13px}
+.seat-detail-dialog .seat-grid-viewport{max-height:55vh;overflow:auto;background:#eaf0f5}
+.seat-detail-dialog .seat-grid{width:max-content;min-width:100%}
+.seat-detail-dialog .seat-row{min-height:46px}
+.seat-detail-dialog .seat-choice{width:42px;height:40px}
+.seat-choice.auto-preview-seat:disabled{border-color:#118e8c;background:#ccf5e8;color:#115b50!important;box-shadow:inset 0 0 0 1px #118e8c}
+.seat-plan-footer{position:sticky;bottom:-20px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px -20px -20px;padding:14px 20px;border-top:1px solid #d2dee8;background:#fff}
+.seat-plan-footer p{margin:0;min-width:0}
+.seat-plan-footer strong,.seat-plan-footer small{display:block}
+.seat-plan-footer strong{color:#152a3d;font-size:16px;overflow-wrap:anywhere}
+.seat-plan-footer small{margin-top:3px;color:#63788b;font-size:12px}
+.seat-plan-footer .button{min-width:130px}
+.allocation-page :is(.allocation-method-option,.auto-allocation-preview .button,.seat-detail-dialog button,.open-seat-plan-button):focus-visible{outline:3px solid #12b8c6;outline-offset:3px}
+@media(max-width:1200px){.allocation-layout{grid-template-columns:minmax(0,1.3fr) minmax(400px,1fr)}.allocation-method-options{grid-template-columns:1fr}.allocation-method-option{min-height:0}}
+@media(max-width:1024px){.allocation-page{height:auto;overflow:visible}.allocation-page .page-shell{height:auto;min-height:calc(100vh - 140px);overflow:visible;padding-bottom:84px}.allocation-layout{display:block;height:auto;min-height:0}.event-intelligence-panel{position:static;height:auto;overflow:visible}.event-intelligence-panel .stadium-seat-map{height:auto;min-height:0;overflow:hidden}.event-intelligence-panel .stadium-seat-map svg,.event-intelligence-panel .unifi-arena-map svg{height:auto!important;flex:none}.purchase-allocation-panel{height:auto;margin-top:18px;overflow:visible}.allocation-method-options{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.allocation-method-card{padding:15px}.allocation-method-heading{display:block}.allocation-method-help{display:block;margin-top:6px;text-align:left}.allocation-method-options{grid-template-columns:1fr}.auto-allocation-preview{align-items:stretch;flex-direction:column}.auto-allocation-preview .button{width:100%}.seat-detail-dialog{width:calc(100vw - 12px);max-height:calc(100vh - 12px);padding:12px}.seat-detail-dialog .seat-selection-card{padding:10px}.seat-detail-dialog .seat-grid-viewport{max-height:60vh}.seat-plan-footer{bottom:-12px;margin:12px -12px -12px;padding:12px}.seat-plan-footer .button{min-width:84px}.seat-detail-dialog .ticket-detail-header h3{font-size:19px}}
+
+@media(min-width:1025px){
+    .allocation-page{height:100vh;overflow:hidden}
+    .allocation-page>footer{display:none}
+    .allocation-page .page-shell{display:flex;flex-direction:column;height:calc(100vh - 76px);min-height:0;overflow:hidden;padding-bottom:0}
+    .allocation-page .breadcrumb,.allocation-page .event-purchase-header{flex:none}
+    .allocation-page .allocation-layout{flex:1 1 auto;height:auto;min-height:0}
+    .allocation-page .event-intelligence-panel,.allocation-page .purchase-allocation-panel{min-height:0}
+    .allocation-page .event-intelligence-panel .stadium-seat-map{height:100%;padding-bottom:76px}
+    .allocation-page .event-intelligence-panel .security-tools-drawer{position:absolute;right:0;bottom:0;left:0;z-index:5;margin:0}
+    .allocation-page .event-intelligence-panel .stadium-map-disclaimer{display:none}
+    .allocation-page .ticket-option-card{grid-template-columns:96px minmax(0,1fr) minmax(112px,auto);gap:12px}
+    .allocation-page .ticket-option-thumb{width:96px}
+    .allocation-page .ticket-option-price{white-space:nowrap}
+}
+
+/* Configured Unifi map: a complete muted venue guide underneath the sellable
+   configured areas. Illustrative sections are intentionally not interactive. */
+.unifi-arena-map .unifi-floor-core{fill:#0b1828;stroke:#294861;stroke-width:2;stroke-dasharray:6 5}
+.unifi-arena-map .unifi-floor-label{fill:#63869a;font-size:11px;font-weight:900;letter-spacing:.14em;pointer-events:none}
+.unifi-arena-map .unifi-foh{fill:#1b354e;stroke:#5b91a6;stroke-width:1.5}
+.unifi-arena-map .unifi-illustrative-section{pointer-events:none}
+.unifi-arena-map .unifi-illustrative-zone{fill:#263442;stroke:#607486;stroke-width:2;opacity:.9}
+.unifi-arena-map .unifi-illustrative-zone.upper{fill:#293744}
+.unifi-arena-map .unifi-illustrative-zone.lower{fill:#2c3b47}
+.unifi-arena-map .unifi-illustrative-zone.middle{fill:#30424d}
+.unifi-arena-map .unifi-illustrative-label{fill:#91a4b2;font-size:16px;font-weight:900;letter-spacing:.02em;pointer-events:none}
+.unifi-arena-map.has-verified-map .unifi-illustrative-zone{fill:#27323e;stroke:#566675;opacity:.78}
+.unifi-arena-map.has-verified-map .unifi-illustrative-label{fill:#8497a6}
+.unifi-arena-map .national-section-results-empty{margin:10px 0 0;padding:9px 10px;border:1px dashed #477287;border-radius:8px;color:#a8c4cf;font-size:10px;line-height:1.4}
+@media(min-width:1025px){
+    body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas{min-height:420px!important;flex:1 1 420px!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map svg{min-height:420px!important}
+}
+@media(max-width:1024px){
+    .unifi-arena-map .unifi-illustrative-label{font-size:15px}
+}
+
+/* Final ticket workspace: four reserved rows, one fixed map and one scrolling list. */
+.allocation-page .allocation-switcher-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important;padding:0!important;margin:-1px!important}
+.allocation-page .screen-reader-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.allocation-page .ticket-panel-toolbar{flex:none}
+.allocation-page .ticket-option-card,.allocation-page .ticket-option-card:hover,.allocation-page .ticket-option-card.selected{color:#fff}
+.allocation-page .unifi-arena-map{touch-action:none;user-select:none}
+.allocation-page .unifi-arena-map a{cursor:pointer}
+.allocation-page .unifi-arena-map .map-info-button{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid #71829a;border-radius:50%;background:#17243a;color:#dce8f7;font-size:14px;font-weight:900;cursor:help}
+.allocation-page .unifi-arena-map .map-zoom-controls{top:16px;right:16px;display:grid;grid-template-columns:44px;overflow:hidden;border:1px solid #4b607d;border-radius:10px;background:#f8fbff;box-shadow:0 5px 18px rgba(0,0,0,.25)}
+.allocation-page .unifi-arena-map .map-zoom-controls button{width:44px;height:44px;border:0;border-bottom:1px solid #d2dbe7;background:#f8fbff;color:#172033;font-size:23px;line-height:1;cursor:pointer}
+.allocation-page .unifi-arena-map .map-zoom-controls button:last-child{border-bottom:0;font-size:20px}
+.allocation-page .unifi-arena-map .map-zoom-controls button:hover,.allocation-page .unifi-arena-map .map-zoom-controls button:focus-visible{background:#dff9fb;color:#087e8e;outline:none}
+.allocation-page .unifi-arena-map .unifi-zone-label{font-size:18px;font-weight:900}
+.allocation-page .unifi-arena-map .unifi-price-pin rect{fill:#f8fbff;stroke:#b6c8da;stroke-width:1.5}
+.allocation-page .unifi-arena-map .unifi-price-pin .pin-price{fill:#172033;font-size:15px;font-weight:900}
+.allocation-page .unifi-arena-map .unifi-price-pin .pin-availability{display:none;fill:#c13f45;font-size:12px;font-weight:900}
+.allocation-page .unifi-arena-map .unifi-price-pin .pin-availability.is-visible{display:inline}
+.allocation-page .unifi-arena-map .map-pin-overlap{visibility:hidden}
+.allocation-page .unifi-arena-map .map-pin-not-fit{display:none}
+.allocation-page .unifi-arena-map a.map-tier-not-fit{pointer-events:none;opacity:.28;filter:grayscale(1)}
+.allocation-page .unifi-arena-map a.map-tier-hover .unifi-zone,.allocation-page .unifi-arena-map a.map-tier-selected .unifi-zone{stroke:#28e1ed;stroke-width:6;filter:drop-shadow(0 0 7px rgba(40,225,237,.65))}
+.allocation-page .unifi-arena-map a[aria-current="true"] .unifi-zone{stroke:#fff1b6;stroke-width:6}
+.allocation-page .unifi-arena-map.is-dragging{cursor:grabbing}
+.allocation-page .unifi-arena-map:not(.is-dragging){cursor:grab}
+.allocation-page .unifi-arena-map .stadium-legend{position:absolute;right:auto;bottom:14px;left:14px;z-index:8;display:flex;flex-wrap:nowrap;width:min(720px,calc(100% - 28px));max-height:48px;margin:0;padding:6px;border:1px solid rgba(126,154,183,.55);border-radius:10px;background:rgba(13,24,40,.88);backdrop-filter:blur(8px)}
+.allocation-page .unifi-arena-map .stadium-legend-item{display:flex;align-items:center;flex:1 1 0;height:34px;min-width:0;padding:4px 8px!important;border:0!important;border-right:1px solid rgba(152,177,201,.22)!important;border-radius:0!important;background:transparent!important;color:#fff!important}
+.allocation-page .unifi-arena-map .stadium-legend-item:last-child{border-right:0!important}
+.allocation-page .unifi-arena-map .stadium-legend-item .legend-swatch{width:14px;height:14px;flex:0 0 14px;border-radius:4px}
+.allocation-page .unifi-arena-map .stadium-legend-item small{font-size:10px!important;color:#a9b7c9!important}
+.allocation-page .unifi-arena-map .stadium-legend-item strong{font-size:12px!important;color:#fff!important}
+.allocation-page .unifi-arena-map .stadium-legend-item em{display:none}
+
+@media(min-width:1025px){
+    body.allocation-page{display:grid;grid-template-rows:64px minmax(0,1fr);width:100%;height:100dvh;overflow:hidden;background:#070e1a}
+    body.allocation-page .site-header{height:64px;min-height:64px;padding-inline:max(24px,calc((100vw - 1900px)/2));position:relative}
+    body.allocation-page .page-shell{grid-row:2;display:grid;grid-template-rows:64px minmax(0,1fr) 72px;width:100%;height:auto;min-height:0;max-width:none;margin:0;padding:0 max(20px,calc((100vw - 1900px)/2));overflow:hidden}
+    body.allocation-page>footer{display:none}
+    body.allocation-page .event-purchase-header{grid-row:1;height:64px;min-height:64px;margin:0;padding:9px 14px;border:0;border-bottom:1px solid #2f4667;border-radius:0 0 12px 12px;background:#101a2d}
+    body.allocation-page .event-purchase-identity{gap:11px}
+    body.allocation-page .event-purchase-identity>img{width:40px;height:40px;border-radius:8px}
+    body.allocation-page .event-purchase-identity h1{max-width:720px;margin:1px 0 2px;font-size:18px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.allocation-page .event-purchase-identity p:not(.eyebrow){font-size:12px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.allocation-page .event-purchase-identity .eyebrow{margin:0 0 2px;font-size:8px}
+    body.allocation-page .event-purchase-actions{gap:0}
+    body.allocation-page .event-sale-badge{padding:5px 10px;font-size:10px;white-space:nowrap}
+    body.allocation-page .allocation-layout{grid-row:2;display:grid;grid-template-columns:minmax(0,60fr) minmax(460px,40fr);height:auto;min-height:0;gap:16px;overflow:hidden;align-items:stretch}
+    body.allocation-page .event-intelligence-panel{height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;position:relative;overflow:hidden}
+    body.allocation-page .purchase-allocation-panel{height:100%;min-height:0;padding:0;border:1px solid #2a4162;border-radius:14px;background:#0e182a;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+    body.allocation-page .unifi-arena-map{height:100%;min-height:0;margin:0;padding:12px 14px 66px;border:1px solid #a33e31;border-radius:14px;background:#0c131e;display:flex;flex-direction:column;overflow:hidden;position:relative}
+    body.allocation-page .unifi-arena-map .stadium-map-heading{flex:none;min-height:42px;padding-right:78px}
+    body.allocation-page .unifi-arena-map .stadium-map-heading>div{min-width:0}
+    body.allocation-page .unifi-arena-map .stadium-map-heading h2{font-size:24px}
+    body.allocation-page .unifi-arena-map>svg{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0;max-width:none!important;max-height:none!important;flex:1 1 auto;overflow:visible}
+    body.allocation-page .event-intelligence-panel .security-tools-drawer{position:absolute;right:10px;bottom:10px;left:auto;width:min(260px,42%);z-index:20;margin:0;border-color:#36516f;background:rgba(13,25,43,.94)}
+    body.allocation-page .security-tools-drawer summary{min-height:34px;padding:7px 10px}
+    body.allocation-page .security-tools-drawer summary span{font-size:11px}
+    body.allocation-page .security-tools-drawer summary small{display:none}
+    body.allocation-page .security-tools-content{max-height:260px;overflow:auto}
+    body.allocation-page .ticket-panel-toolbar{padding:14px 16px 10px;border-bottom:1px solid #293e5d;background:#101b2f}
+    body.allocation-page .tier-list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0}
+    body.allocation-page .tier-list-heading h2{margin:0;color:#fff;font-size:22px}
+    body.allocation-page .tier-list-heading span{color:#a9b7c9;font-size:12px}
+    body.allocation-page .tier-list-heading .eyebrow{margin-bottom:3px;font-size:9px}
+    body.allocation-page .quantity-selector{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+    body.allocation-page .quantity-selector label{color:#9eafc6;font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+    body.allocation-page .quantity-selector select{width:112px;min-width:112px;height:38px;padding:7px 10px;border:1px solid #536987;border-radius:8px;background:#17243b;color:#fff;font-size:13px;font-weight:800}
+    body.allocation-page .filter-trigger{width:38px;height:38px;border:1px solid #536987;border-radius:8px;background:#f5f8fc;color:#19263a;font-size:20px}
+    body.allocation-page .ticket-filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}
+    body.allocation-page .ticket-filter-chip{min-height:30px;padding:5px 10px;border:1px solid #405674;border-radius:999px;background:#14233a;color:#dce6f3;font-size:11px;font-weight:800}
+    body.allocation-page .ticket-filter-chip:hover,body.allocation-page .ticket-filter-chip.selected{border-color:#22dbe8;background:#0c5663;color:#fff}
+    body.allocation-page .allocation-purchase-form{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;padding:0;margin:0}
+    body.allocation-page #ticket-quantity{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+    body.allocation-page .ticket-list-view,body.allocation-page .ticket-detail-view{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+    body.allocation-page .ticket-list-view{padding:12px 16px 22px}
+    body.allocation-page .ticket-option-list{display:grid;gap:16px;min-width:0;overflow:visible;padding:4px 2px 0}
+    body.allocation-page .ticket-option-card{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:16px;min-height:120px;padding:16px;border:1px solid #2d4566;border-radius:16px;background:#111c33;color:#fff!important;text-decoration:none;box-shadow:0 5px 16px rgba(0,0,0,.12);transition:border-color .16s,box-shadow .16s,transform .16s}
+    body.allocation-page .ticket-option-card:hover,body.allocation-page .ticket-option-card.tier-card-hover{border-color:#23dce8;box-shadow:0 0 0 3px rgba(35,220,232,.12);transform:translateY(-1px)}
+    body.allocation-page .ticket-option-card.selected{border:2px solid #25dce8;box-shadow:0 0 0 4px rgba(37,220,232,.14)}
+    body.allocation-page .ticket-option-card.tier-not-fit{opacity:.45;filter:grayscale(.7);cursor:not-allowed;pointer-events:none}
+    body.allocation-page .ticket-option-thumb{width:96px;height:72px;overflow:hidden;border-radius:10px;background:var(--tier-colour);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:900}
+    body.allocation-page .ticket-option-thumb img{width:100%;height:100%;object-fit:cover}
+    body.allocation-page .ticket-option-copy{display:block;min-width:0;color:#fff}
+    body.allocation-page .ticket-option-copy strong{display:-webkit-box;overflow:hidden;color:#fff;font-size:19px;line-height:1.18;font-weight:800;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    body.allocation-page .ticket-option-copy>span{display:block;overflow:hidden;color:#a9b4c8;font-size:16px;line-height:1.25;white-space:normal;text-overflow:ellipsis}
+    body.allocation-page .ticket-option-copy>span[data-card-line-one]{margin-top:5px}
+    body.allocation-page .ticket-option-copy em{display:block;min-height:0;margin-top:3px;color:#ffaaa8;font-size:14px;font-style:normal;font-weight:800}
+    body.allocation-page .ticket-option-copy b{display:inline-block;width:max-content;margin-top:8px;padding:4px 9px;border-radius:999px;background:#164d42;color:#b8f4d7;font-size:14px;line-height:1.1}
+    body.allocation-page .ticket-option-copy b.low{background:#55302e;color:#ffc0b6}
+    body.allocation-page .ticket-option-price{min-width:112px;text-align:right;white-space:nowrap;color:#fff}
+    body.allocation-page .ticket-option-price strong{display:block;color:#fff;font-size:23px;line-height:1.1;font-weight:900}
+    body.allocation-page .ticket-option-price small{display:block;margin-top:5px;color:#a9b4c8;font-size:14px}
+    body.allocation-page .ticket-list-note{margin:14px 2px 0;color:#8d9db3;font-size:11px;line-height:1.35}
+    body.allocation-page .info-button{width:18px;height:18px;color:#b7c8dd;border-color:#657b99}
+    body.allocation-page .ticket-detail-view{display:flex;flex-direction:column;padding:14px 16px 22px;background:#0e182a;color:#fff}
+    body.allocation-page .ticket-detail-header{display:flex;align-items:center;flex:none;gap:10px;margin-bottom:12px}
+    body.allocation-page .ticket-detail-header h3{margin:0;color:#fff;font-size:21px}
+    body.allocation-page .ticket-detail-header .eyebrow{margin:0 0 3px;font-size:9px}
+    body.allocation-page .ticket-detail-header>span{margin-left:auto;color:#a9b7c9;font-size:13px;font-weight:800;white-space:nowrap}
+    body.allocation-page .detail-back-button{width:38px;height:38px;border:1px solid #435b7b;border-radius:8px;background:#17243a;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+    body.allocation-page .allocation-method-card{flex:none;margin:0 0 14px;padding:14px;border:1px solid #2b4565;border-radius:13px;background:#111c33;box-shadow:none}
+    body.allocation-page .allocation-method-heading h3{font-size:18px;color:#fff}
+    body.allocation-page .allocation-method-help{color:#99a9c0;font-size:11px}
+    body.allocation-page .allocation-method-options{gap:9px}
+    body.allocation-page .allocation-method-option{min-height:0;padding:11px;border-color:#304a6b;background:#17243a;color:#fff}
+    body.allocation-page .allocation-method-option small{color:#a9b4c8}
+    body.allocation-page .allocation-method-option.selected{border-color:#22dbe8;background:#123846}
+    body.allocation-page .section-results-panel{flex:none;margin:0 0 14px;padding:12px;border:1px solid #2b4565;border-radius:12px;background:#111c33}
+    body.allocation-page .section-results-heading h3{color:#fff;font-size:17px}
+    body.allocation-page .section-results-help{color:#a9b4c8}
+    body.allocation-page .section-option-list{max-height:190px;overflow-y:auto}
+    body.allocation-page .section-option-card{background:#17243a;border-color:#355070;color:#fff}
+    body.allocation-page .section-option-card.selected{border-color:#22dbe8;background:#113b4a}
+    body.allocation-page .section-option-copy small,.section-option-price small{color:#a9b4c8}
+    body.allocation-page .seat-selection-card{flex:none;margin:0;padding:14px;border:1px solid #2b4565;border-radius:13px;background:#f8fbff;color:#172033}
+    body.allocation-page .seat-selection-heading strong{color:#172033}
+    body.allocation-page .seat-selection-heading small{color:#62738b}
+    body.allocation-page .seat-grid-viewport{max-height:none;overflow:auto}
+    body.allocation-page .seat-choice{width:40px;height:38px;font-size:13px!important}
+    body.allocation-page .seat-plan-footer{position:sticky;bottom:-22px;z-index:3;margin:14px -16px -22px;padding:12px 16px;background:#111c33}
+    body.allocation-page .sticky-selection-bar{grid-row:3;position:static!important;right:auto;bottom:auto;left:auto;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:18px;height:72px;min-height:72px;margin:0;padding:10px 16px;border:0;border-top:1px solid #2e4665;border-radius:12px 12px 0 0;background:#0c1b2f;box-shadow:0 -5px 18px rgba(0,0,0,.2)}
+    body.allocation-page .sticky-selection-bar>div{min-width:0}
+    body.allocation-page .sticky-selection-bar span,body.allocation-page .sticky-selection-bar strong,body.allocation-page .sticky-selection-bar small{display:block}
+    body.allocation-page .sticky-selection-bar span{color:#9eb2c9;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+    body.allocation-page .sticky-selection-bar strong{margin-top:2px;color:#fff;font-size:18px}
+    body.allocation-page .sticky-selection-bar small{overflow:hidden;color:#a9b8cc;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+    body.allocation-page .sticky-selection-bar button{min-height:46px;padding:10px 26px;font-size:15px;white-space:nowrap}
+}
+
+@media(min-width:1025px) and (max-height:699px){
+    body.allocation-page{height:auto;min-height:100dvh;overflow:auto}
+    body.allocation-page .page-shell{height:auto;min-height:0;overflow:visible}
+    body.allocation-page .allocation-layout{height:calc(100dvh - 200px);min-height:470px}
+}
+
+@media(max-width:1024px){
+    body.allocation-page{overflow:auto;height:auto}
+    body.allocation-page .site-header{height:64px;min-height:64px}
+    body.allocation-page .page-shell{height:auto;min-height:0;max-width:none;padding:16px 15px 86px;overflow:visible}
+    body.allocation-page .event-purchase-header{margin:0 0 14px;padding:12px;border-radius:12px}
+    body.allocation-page .event-purchase-identity>img{width:48px;height:48px}
+    body.allocation-page .event-purchase-identity h1{font-size:20px}
+    body.allocation-page .event-purchase-identity p:not(.eyebrow){font-size:13px}
+    body.allocation-page .allocation-layout{display:block;height:auto;min-height:0;overflow:visible}
+    body.allocation-page .event-intelligence-panel{height:auto;min-height:0;overflow:visible;margin-bottom:16px}
+    body.allocation-page .unifi-arena-map{height:40vh;min-height:320px;padding-bottom:58px}
+    body.allocation-page .unifi-arena-map>svg{height:100%!important;flex:1 1 auto}
+    body.allocation-page .event-intelligence-panel .security-tools-drawer{position:static;margin-top:10px;width:auto}
+    body.allocation-page .purchase-allocation-panel{height:auto;max-height:none;min-height:0;overflow:visible}
+    body.allocation-page .ticket-panel-toolbar{padding:14px}
+    body.allocation-page .allocation-purchase-form{overflow:visible}
+    body.allocation-page .ticket-list-view,body.allocation-page .ticket-detail-view{max-height:none;overflow:visible}
+    body.allocation-page .ticket-option-card{grid-template-columns:82px minmax(0,1fr) auto;gap:12px;padding:14px}
+    body.allocation-page .ticket-option-thumb{width:82px;height:66px}
+    body.allocation-page .ticket-option-price{min-width:100px}
+    body.allocation-page .sticky-selection-bar{position:sticky!important;bottom:0;grid-template-columns:1fr 1fr;height:auto;min-height:72px;margin:16px -15px -86px;padding:10px 15px;border-radius:0}
+    body.allocation-page .sticky-selection-bar button{grid-column:1 / -1;width:100%}
+}
+
+@media(max-width:640px){
+    body.allocation-page .event-purchase-header{display:block}
+    body.allocation-page .event-purchase-actions{margin-top:8px}
+    body.allocation-page .event-sale-badge{display:inline-flex}
+    body.allocation-page .tier-list-heading{align-items:flex-start;display:block}
+    body.allocation-page .quantity-selector{margin-top:10px;justify-content:flex-start}
+    body.allocation-page .ticket-filter-chips{max-height:0;overflow:hidden;transition:max-height .2s ease}
+    body.allocation-page .ticket-filter-chips.filter-open{max-height:220px}
+    body.allocation-page .ticket-option-card{grid-template-columns:72px minmax(0,1fr);gap:10px}
+    body.allocation-page .ticket-option-thumb{width:72px;height:62px}
+    body.allocation-page .ticket-option-price{grid-column:2;min-width:0;margin-top:5px;text-align:left}
+    body.allocation-page .ticket-option-price strong{font-size:21px}
+    body.allocation-page .ticket-option-copy strong{font-size:17px}
+    body.allocation-page .ticket-option-copy>span{font-size:14px}
+    body.allocation-page .unifi-arena-map .stadium-legend{width:calc(100% - 20px);right:10px;bottom:10px;left:10px}
+    body.allocation-page .unifi-arena-map .stadium-legend-item{padding-inline:4px!important}
+    body.allocation-page .unifi-arena-map .stadium-legend-item strong{font-size:10px!important}
+    body.allocation-page .unifi-arena-map .stadium-legend-item small{font-size:8px!important}
+}
+
+/* Short desktop viewports get a page-level scroll instead of a second scrollbar
+   inside the arena. The map itself remains a single selectable surface. */
+@media(min-width:1025px) and (max-height:800px){
+    body.allocation-page{height:auto!important;min-height:100dvh;overflow:auto!important}
+    body.allocation-page .page-shell{height:auto!important;min-height:0!important;overflow:visible!important}
+    body.allocation-page .allocation-layout{height:auto!important;min-height:650px!important;overflow:visible!important}
+    body.allocation-page .event-intelligence-panel{height:650px!important;overflow:visible!important}
+    body.allocation-page .purchase-allocation-panel{height:650px!important;overflow:hidden!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map{height:100%!important;overflow:hidden!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas{min-height:0!important;overflow:hidden!important}
+    body.allocation-page .sticky-selection-bar{position:static!important;grid-row:auto!important}
+}
+
+/* Bukit Jalil section guide: readable, interactive, and intentionally honest when verified data is missing. */
+.national-stadium-map{position:relative;display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:16px;border:1px solid #2c6076;border-radius:16px;background:radial-gradient(circle at 50% 22%,#122d44 0,#0d1b2d 52%,#091321 100%);color:#eef8ff;box-shadow:0 16px 34px rgba(0,0,0,.24)}
+.national-stadium-map .stadium-map-heading{align-items:center;min-height:46px}.national-stadium-map .stadium-map-heading span{color:#59e5ed;font-size:10px;font-weight:900;letter-spacing:.14em}.national-stadium-map .stadium-map-heading h2{margin:4px 0 0;color:#fff;font-size:25px;letter-spacing:.03em}.national-stadium-map .stadium-map-heading-actions{display:flex;align-items:center;gap:12px}.national-stadium-map .stadium-map-heading-actions>small{max-width:270px;color:#a9bfd1;font-size:11px;line-height:1.35;text-align:right}.stadium-map-controls{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #375b77;border-radius:9px;background:#0c1828}.stadium-map-controls button{min-width:30px;height:29px;padding:0 7px;border:0;border-radius:6px;background:#172d46;color:#ecfbff;font-size:18px;font-weight:900;cursor:pointer}.stadium-map-controls button[data-map-zoom="reset"]{min-width:48px;font-size:10px;letter-spacing:.04em}.stadium-map-controls button:hover,.stadium-map-controls button:focus-visible{background:#0d7180;outline:2px solid #52e5eb;outline-offset:1px}
+.national-map-data-notice{display:grid;gap:3px;padding:9px 12px;border:1px solid #936f32;border-radius:9px;background:#2b2518;color:#f7e1a1;font-size:11px;line-height:1.35}.national-map-data-notice strong{color:#ffd770;font-size:12px}.national-map-data-notice.verified{border-color:#287f89;background:#0c3d47;color:#c4f8f9}.national-map-data-notice.verified strong{color:#69edf0}
+.national-map-canvas{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border:1px solid #254b65;border-radius:12px;background:linear-gradient(180deg,#0b1625,#0a1320)}.national-map-canvas svg{display:block;width:100%;height:100%;min-height:360px;max-height:none;margin:0;touch-action:none}.national-stadium-outline{fill:#0e2034;stroke:#4e7893;stroke-width:2.5}.national-stadium-bowl{fill:#0a1727;stroke:#2f566e;stroke-width:2}.national-stadium-stage{fill:#dff7f8;stroke:#5ae5eb;stroke-width:2}.national-stadium-stage-label{fill:#0b2632;font-size:15px;font-weight:900;letter-spacing:.14em}.national-stadium-section{stroke:#071320;stroke-width:2;transition:filter .16s,stroke-width .16s,opacity .16s}.national-stadium-section.upper{fill:#315b87}.national-stadium-section.middle{fill:#2b8c9d}.national-stadium-section.lower{fill:#397b68}.national-stadium-floor-section{fill:#ba7045;stroke:#071320;stroke-width:2;transition:filter .16s,stroke-width .16s}.national-stadium-section-label,.national-stadium-floor-label{fill:#f4fcff;font-size:12px;font-weight:900;letter-spacing:.02em;pointer-events:none}.national-stadium-floor-label{font-size:13px}.national-stadium-floor-caption{fill:#efb77d;font-size:11px;font-weight:900;letter-spacing:.09em}.national-stadium-center-label{fill:#a8c7d9;font-size:20px;font-weight:900;letter-spacing:.12em}.national-stadium-center-sub{fill:#63869c;font-size:11px}.national-stadium-section:hover,.national-stadium-floor-section:hover,.national-stadium-section:focus-visible,.national-stadium-floor-section:focus-visible{filter:brightness(1.28);stroke:#6df1f3;stroke-width:4;outline:none}.national-stadium-map a:focus-visible{outline:2px solid #6df1f3;outline-offset:2px}.national-stadium-map a.map-tier-hover .national-stadium-section,.national-stadium-map a.map-tier-hover .national-stadium-floor-section,.national-stadium-map a.map-tier-selected .national-stadium-section,.national-stadium-map a.map-tier-selected .national-stadium-floor-section{stroke:#5ae5eb;stroke-width:3}.national-stadium-map a.map-section-selected .national-stadium-section,.national-stadium-map a.map-section-selected .national-stadium-floor-section{stroke:#fff2a8;stroke-width:5;filter:drop-shadow(0 0 7px rgba(255,229,136,.7))}.national-stadium-map a.map-tier-not-fit{opacity:.42;filter:grayscale(.5)}.national-map-direction-labels{display:flex;justify-content:space-between;padding:0 18px;color:#7190a4;font-size:9px;font-weight:900;letter-spacing:.1em}.national-stadium-legend{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.national-stadium-map .stadium-legend-item{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #31516a;border-radius:9px;background:#10253a;color:#eefbff;text-align:left;cursor:pointer}.national-stadium-map .stadium-legend-item:hover,.national-stadium-map .stadium-legend-item:focus-visible,.national-stadium-map .stadium-legend-item.selected{border-color:#58e5ed;background:#123c4b;box-shadow:0 0 0 2px rgba(88,229,237,.14);outline:none}.national-stadium-map .stadium-legend-item small{color:#8eb1c4;font-size:9px}.national-stadium-map .stadium-legend-item strong{color:#fff;font-size:11px}.national-stadium-map .stadium-legend-item em{color:#9ebdca;font-size:10px}.national-stadium-map .legend-swatch.floor{background:#ba7045}.national-stadium-map .legend-swatch.lower{background:#397b68}.national-stadium-map .legend-swatch.middle{background:#2b8c9d}.national-stadium-map .legend-swatch.upper{background:#315b87}.stadium-map-selection-detail{min-height:17px;margin:0;color:#c5e4eb;font-size:11px;line-height:1.4}.national-stadium-map .stadium-map-disclaimer{margin:0;color:#8ca8b8;font-size:10px;line-height:1.35;text-align:left}
+.national-section-results{margin:0 0 14px;padding:12px;border:1px solid #2b5873;border-radius:12px;background:#0d2035}.national-section-results-heading{display:flex;align-items:end;justify-content:space-between;gap:10px}.national-section-results-heading h3{margin:3px 0 0;color:#fff;font-size:16px}.national-section-results-heading>span{color:#69e4e9;font-size:10px;font-weight:800;text-align:right}.national-section-results-note{margin:8px 0 0;color:#9fb6c7;font-size:10px;line-height:1.4}.national-section-card-list{display:grid;gap:7px;max-height:225px;margin-top:10px;overflow:auto;padding:2px 3px 2px 0;scrollbar-width:thin}.national-section-card{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:54px;padding:8px;border:1px solid #2e506b;border-radius:9px;background:#132842;color:#fff;text-align:left;cursor:pointer}.national-section-card:hover,.national-section-card:focus-visible,.national-section-card.is-selected{border-color:#59e5ed;background:#164457;box-shadow:0 0 0 2px rgba(89,229,237,.13);outline:none}.national-section-card-number{display:grid;place-items:center;min-height:34px;border-radius:7px;background:#285071;color:#e8fbff;font-size:12px;font-weight:900}.national-section-card-copy{display:grid;gap:2px;min-width:0}.national-section-card-copy strong{overflow:hidden;color:#fff;font-size:12px;text-overflow:ellipsis;white-space:nowrap}.national-section-card-copy small{overflow:hidden;color:#a9c1ce;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.national-section-card-price{text-align:right;white-space:nowrap}.national-section-card-price strong{display:block;color:#fff;font-size:13px}.national-section-card-price small{display:block;margin-top:3px;color:#9fbac8;font-size:9px}
+@media(min-width:1025px){body.allocation-page .national-stadium-map{height:100%;min-height:0;margin:0;padding:14px 16px 12px}.national-stadium-map .national-map-canvas{min-height:320px}.national-stadium-map .national-map-canvas svg{min-height:0}.national-stadium-map .national-stadium-legend{position:absolute;right:16px;bottom:45px;left:16px;z-index:4;display:grid!important;padding:5px;border:1px solid rgba(77,132,157,.75);border-radius:10px;background:rgba(9,24,39,.91);backdrop-filter:blur(8px)}.national-stadium-map .national-stadium-legend .stadium-legend-item{background:rgba(16,42,62,.85)}.national-stadium-map .stadium-map-selection-detail{padding-right:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.national-section-results{flex:none}}
+@media(max-width:1024px){.national-stadium-map{min-height:620px;overflow:visible}.national-map-canvas{min-height:480px;overflow-x:auto;overflow-y:hidden}.national-map-canvas svg{width:680px;min-width:680px;height:480px}.national-stadium-map .stadium-map-heading-actions{align-items:flex-end;flex-direction:column;gap:8px}.national-stadium-map .stadium-map-heading-actions>small{max-width:none;text-align:left}.national-section-card-list{max-height:250px}}
+@media(max-width:640px){.national-stadium-map{padding:12px;min-height:590px}.national-stadium-map .stadium-map-heading{display:flex;align-items:flex-start;gap:8px}.national-stadium-map .stadium-map-heading h2{font-size:21px}.national-stadium-map .stadium-map-heading-actions{align-items:flex-end}.national-stadium-map .stadium-map-heading-actions>small{display:none}.national-stadium-map .stadium-map-controls button{min-width:27px}.national-stadium-legend{grid-template-columns:1fr 1fr!important}.national-stadium-map .stadium-legend-item{padding:7px}.national-stadium-map .stadium-legend-item em{display:none}.national-section-card{grid-template-columns:44px minmax(0,1fr) auto}.national-section-card-price strong{font-size:12px}}
+.verified-section-panel{margin-top:14px;padding:14px;border:1px solid #2c9da9;border-radius:14px;background:#0f1d2e;color:#edf8fb}.verified-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px}.verified-section-heading h3{margin:3px 0 0;color:#fff;font-size:18px}.verified-section-heading>small{color:#b5c8d4;text-align:right}.verified-section-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px;max-height:190px;overflow:auto}.verified-section-option{display:grid;gap:3px;padding:10px;border:1px solid #38536e;border-radius:10px;background:#14263d;color:#fff;text-align:left;cursor:pointer}.verified-section-option:hover,.verified-section-option:focus-visible,.verified-section-option.is-selected{border-color:#25d8e0;background:#193c4c;outline:none;box-shadow:0 0 0 2px rgba(37,216,224,.2)}.verified-section-option span{color:#69e2e8;font-size:11px;font-weight:800}.verified-section-option small{color:#b5c8d4;font-size:10px}.verified-section-detail{margin:10px 0 0;color:#c8dbe1;font-size:12px;line-height:1.45}.cart-seat-map-warning{display:grid;gap:4px;margin:12px 0;padding:12px;border:1px solid #d9a631;border-radius:10px;background:#2d281b;color:#f9e5a7}.cart-seat-map-warning span{color:#e7d8ab;font-size:12px;line-height:1.45}.cart-seat-section-choice{margin-top:14px;padding:12px;border:1px solid #3a506d;border-radius:11px;background:#102139}.cart-seat-section-choice>strong,.cart-seat-section-choice>small{display:block}.cart-seat-section-choice>small{margin-top:3px;color:#a9bed1;font-size:12px}.cart-seat-section-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.cart-seat-section-tab{padding:9px 12px;border:1px solid #7890aa;border-radius:9px;background:#142b49;color:#d9f5f7;cursor:pointer}.cart-seat-section-tab.is-active{border-color:#26dbe4;background:#155866;box-shadow:0 0 0 2px rgba(38,219,228,.18)}.cart-seat-section-tab small{display:block;margin-top:2px;color:#a7c9d1;font-size:10px}
+/* Unifi Arena section guide overrides */
+.unifi-arena-map{position:relative;display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:16px;border:1px solid #1e9eaf;border-radius:16px;background:radial-gradient(circle at 50% 28%,#142b42 0,#0d1b2c 54%,#091321 100%);color:#effbff;box-shadow:0 16px 34px rgba(0,0,0,.24)}
+.unifi-arena-map .stadium-map-heading{align-items:center;min-height:46px}.unifi-arena-map .stadium-map-heading span{color:#59e5ed;font-size:10px;font-weight:900;letter-spacing:.14em}.unifi-arena-map .stadium-map-heading h2{margin:4px 0 0;color:#fff;font-size:26px;letter-spacing:.04em;text-transform:uppercase}.unifi-arena-map .stadium-map-heading-actions{display:flex;align-items:center;gap:12px}.unifi-arena-map .stadium-map-heading-actions>small{max-width:280px;color:#a9c6d3;font-size:11px;line-height:1.35;text-align:right}
+.unifi-arena-map .national-map-data-notice{flex:none}.unifi-map-canvas{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border:1px solid #28566b;border-radius:13px;background:linear-gradient(180deg,#0b1726,#091321)}.unifi-map-canvas svg{display:block;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto;touch-action:none}.unifi-shell{fill:#0b1522;stroke:#25bdca;stroke-width:2.5}.unifi-bowl{fill:#0f2235;stroke:#31566f;stroke-width:2.5}.unifi-stage{fill:#d9f5f6;stroke:#61e9ef;stroke-width:2}.unifi-stage-label{fill:#0a2431;font-size:18px;font-weight:900;letter-spacing:.16em}.unifi-suite{fill:#27455e;stroke:#7ca9bc;stroke-width:1.5}.unifi-media{fill:#1b354e;stroke:#5b91a6;stroke-width:1.5}.unifi-venue-label{fill:#d6f2f4;font-size:12px;font-weight:900;letter-spacing:.13em}.unifi-zone{stroke:#071320;stroke-width:2.5;transition:filter .16s,stroke-width .16s,opacity .16s}.unifi-zone.floor{fill:#b96745}.unifi-zone.lower{fill:#39866f}.unifi-zone.middle{fill:#277ea4}.unifi-zone.upper{fill:#3c6396}.unifi-zone-label{fill:#f5ffff;font-size:18px;font-weight:900;letter-spacing:.03em;pointer-events:none}.unifi-direction-label{fill:#7da4b5;font-size:11px;font-weight:900;letter-spacing:.16em}.unifi-bowl-label{fill:#5d8296;font-size:10px;font-weight:900;letter-spacing:.12em}.unifi-arena-map a{cursor:pointer}.unifi-arena-map a:focus-visible{outline:2px solid #6df1f3;outline-offset:3px}.unifi-arena-map a:hover .unifi-zone,.unifi-arena-map a:focus-visible .unifi-zone,.unifi-arena-map a.map-tier-hover .unifi-zone,.unifi-arena-map a.map-tier-selected .unifi-zone{filter:brightness(1.25);stroke:#55e9ef;stroke-width:4}.unifi-arena-map a.map-section-selected .unifi-zone,.unifi-arena-map a.map-section-active .unifi-zone{filter:drop-shadow(0 0 8px rgba(255,230,145,.78));stroke:#fff0a7;stroke-width:5}.unifi-arena-map.has-active-section a[data-map-section]:not(.map-section-active) .unifi-zone{opacity:.38}.unifi-arena-map a.map-tier-not-fit{opacity:.38;filter:grayscale(.55)}
+.unifi-stadium-legend{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.unifi-arena-map .stadium-legend-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #315b70;border-radius:9px;background:#10263c;color:#eefbff;text-align:left;cursor:pointer}.unifi-arena-map .stadium-legend-item:hover,.unifi-arena-map .stadium-legend-item:focus-visible,.unifi-arena-map .stadium-legend-item.selected{border-color:#59e5ed;background:#123e4e;box-shadow:0 0 0 2px rgba(89,229,237,.15);outline:none}.unifi-arena-map .stadium-legend-item small{color:#8eb9c7;font-size:9px}.unifi-arena-map .stadium-legend-item strong{color:#fff;font-size:11px}.unifi-arena-map .stadium-legend-item em{color:#a5c8d1;font-size:10px}.unifi-arena-map .legend-swatch.floor{background:#b96745}.unifi-arena-map .legend-swatch.lower{background:#39866f}.unifi-arena-map .legend-swatch.middle{background:#277ea4}.unifi-arena-map .legend-swatch.upper{background:#3c6396}.unifi-arena-map .stadium-map-selection-detail{min-height:18px;margin:0;color:#c4e6ec;font-size:11px;line-height:1.4}.unifi-arena-map .stadium-map-disclaimer{margin:0;color:#8caebb;font-size:10px;line-height:1.4;text-align:left}
+.unifi-selection-layout .unifi-section-results{flex:none;margin:0 0 14px;padding:12px;border:1px solid #2b5873;border-radius:12px;background:#0d2035}.unifi-selection-layout .unifi-section-results .national-section-results-heading h3{font-size:16px}.unifi-selection-layout .unifi-section-results .national-section-results-note{margin:7px 0 0;color:#9fb6c7;font-size:10px;line-height:1.4}.unifi-selection-layout .unifi-section-results .national-section-card-list{max-height:238px;margin-top:10px;overflow-y:auto}.unifi-selection-layout .unifi-section-results .national-section-card{grid-template-columns:52px minmax(0,1fr) auto;min-height:55px;padding:8px;background:#132842;border-color:#2e506b}.unifi-selection-layout .unifi-section-results .national-section-card-copy strong{font-size:11px}.unifi-selection-layout .unifi-section-results .national-section-card-copy small{font-size:9px}.unifi-selection-layout .unifi-section-results .national-section-card-price strong{font-size:12px}.unifi-selection-layout .unifi-section-results .national-section-card-price small{font-size:9px}
+@media(min-width:1025px){body.allocation-page .unifi-arena-map{height:100%;min-height:0;margin:0;padding:14px 16px 12px;overflow:hidden}body.allocation-page .unifi-arena-map .unifi-map-canvas{min-height:340px}body.allocation-page .unifi-arena-map .unifi-stadium-legend{position:absolute;right:16px;bottom:52px;left:16px;z-index:4;padding:5px;border:1px solid rgba(77,132,157,.75);border-radius:10px;background:rgba(9,24,39,.91);backdrop-filter:blur(8px)}body.allocation-page .unifi-arena-map .stadium-legend-item{background:rgba(16,42,62,.9)}body.allocation-page .unifi-arena-map .stadium-map-selection-detail{padding-right:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:1024px){.unifi-arena-map{min-height:650px;overflow:visible}.unifi-arena-map .stadium-map-heading-actions{align-items:flex-end;flex-direction:column;gap:8px}.unifi-arena-map .stadium-map-heading-actions>small{max-width:none;text-align:left}.unifi-map-canvas{min-height:510px;overflow-x:auto;overflow-y:hidden}.unifi-map-canvas svg{width:900px!important;min-width:900px;height:510px!important}.unifi-stadium-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.unifi-selection-layout .unifi-section-results .national-section-card-list{max-height:280px}}
+@media(max-width:640px){.unifi-arena-map{padding:12px;min-height:610px}.unifi-arena-map .stadium-map-heading{display:flex;align-items:flex-start;gap:8px}.unifi-arena-map .stadium-map-heading h2{font-size:21px}.unifi-arena-map .stadium-map-heading-actions{align-items:flex-end}.unifi-arena-map .stadium-map-heading-actions>small{display:none}.unifi-map-canvas{min-height:430px}.unifi-map-canvas svg{height:430px!important}.unifi-arena-map .unifi-zone-label{font-size:17px}.unifi-arena-map .stadium-legend-item{padding:7px}.unifi-arena-map .stadium-legend-item strong{font-size:10px}.unifi-arena-map .stadium-legend-item small{font-size:8px}.unifi-arena-map .stadium-legend-item em{display:none}.unifi-selection-layout .unifi-section-results .national-section-card{grid-template-columns:45px minmax(0,1fr) auto}}
+@media(max-width:1024px){body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas svg{width:900px!important;min-width:900px!important;height:510px!important}}
+.unifi-map-scroll-hint{display:none;margin:0;color:#78b5c3;font-size:10px;text-align:center}
+@media(max-width:1024px){.unifi-map-scroll-hint{display:block}body.allocation-page .sticky-selection-bar{position:static!important;right:auto;bottom:auto;left:auto;margin:16px -15px 0;border-radius:12px}}
+
+/* Final Unifi Arena pass: keep the map readable, the legend below it, and the
+   ticket list as the only scrolling surface on the desktop panel. */
+body.allocation-page .unifi-map-notice{flex:none;margin:0;padding:0;border:1px solid #2e7081;border-radius:10px;background:#0d2534;color:#d9f6f7;overflow:hidden}
+body.allocation-page .allocation-switcher-hidden{min-width:0!important;min-height:0!important;width:1px!important;height:1px!important}
+body.allocation-page .unifi-map-notice summary{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:38px;padding:8px 11px;cursor:pointer;list-style:none;font-size:11px}
+body.allocation-page .unifi-map-notice summary::-webkit-details-marker{display:none}
+body.allocation-page .unifi-map-notice summary strong{color:#6ee9ef;font-size:12px;white-space:nowrap}
+body.allocation-page .unifi-map-notice summary>span:not(.unifi-map-notice-icon):not(.unifi-map-notice-chevron){min-width:0;color:#a8c8d0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.allocation-page .unifi-map-notice-icon{display:grid;place-items:center;width:18px;height:18px;border:1px solid #55dbe2;border-radius:50%;color:#63e8ee;font-weight:900}
+body.allocation-page .unifi-map-notice-chevron{color:#63e8ee;font-size:16px;line-height:1;transition:transform .15s}
+body.allocation-page .unifi-map-notice[open] .unifi-map-notice-chevron{transform:rotate(180deg)}
+body.allocation-page .unifi-map-notice summary:focus-visible{outline:2px solid #6df1f3;outline-offset:-3px}
+body.allocation-page .unifi-map-notice p{margin:0;padding:0 11px 10px;color:#b7d8dd;font-size:10px;line-height:1.45}
+body.allocation-page .unifi-arena-map .unifi-zone.standing{fill:#ad5eac}
+body.allocation-page .unifi-arena-map .unifi-zone.general{fill:#567b9f}
+body.allocation-page .unifi-arena-map .legend-swatch.standing{background:#ad5eac}
+body.allocation-page .unifi-arena-map .legend-swatch.general{background:#567b9f}
+body.allocation-page .unifi-category-summary{flex:none;margin:0 0 10px;padding:10px 12px;border:1px solid #2e5878;border-radius:11px;background:#0d2035;color:#d9eef2}
+body.allocation-page .unifi-category-summary .eyebrow{margin:0;color:#62e9ef;font-size:9px}
+body.allocation-page .unifi-category-summary h3{margin:3px 0 2px;color:#fff;font-size:15px}
+body.allocation-page .unifi-category-summary p:last-child{margin:0;color:#9fb9c7;font-size:10px;line-height:1.4}
+body.allocation-page .unifi-selection-layout .unifi-section-results{margin-bottom:10px}
+body.allocation-page .unifi-selection-layout .unifi-section-results .national-section-card-list{max-height:none;overflow:visible}
+body.allocation-page .unifi-selection-layout .ticket-option-list{gap:8px}
+body.allocation-page .unifi-selection-layout .ticket-option-card[hidden]{display:none!important}
+body.allocation-page .unifi-selection-layout .ticket-option-card{grid-template-columns:72px minmax(0,1fr) auto;min-height:78px;padding:10px;gap:10px;border-radius:12px}
+body.allocation-page .unifi-selection-layout .ticket-option-thumb{width:72px;height:58px;border-radius:8px}
+body.allocation-page .unifi-selection-layout .ticket-option-copy strong{font-size:14px;line-height:1.2}
+body.allocation-page .unifi-selection-layout .ticket-option-copy>span{margin-top:2px;font-size:11px;line-height:1.25}
+body.allocation-page .unifi-selection-layout .ticket-option-copy b{margin-top:4px;padding:3px 7px;font-size:10px}
+body.allocation-page .unifi-selection-layout .ticket-option-price strong{font-size:17px}
+body.allocation-page .unifi-selection-layout .ticket-option-price small{margin-top:2px;font-size:10px}
+body.allocation-page .unifi-arena-map .stadium-legend-item{min-width:0}
+body.allocation-page .unifi-arena-map .stadium-legend-item small,body.allocation-page .unifi-arena-map .stadium-legend-item strong,body.allocation-page .unifi-arena-map .stadium-legend-item em{overflow:visible;text-overflow:clip;white-space:normal}
+
+/* Keep the complete illustrative plan visible on short desktop screens.
+   The page may scroll, but the map is never reduced into a second scrollbar. */
+@media(min-width:1025px) and (max-height:800px){
+    body.allocation-page .event-intelligence-panel{height:auto!important;min-height:760px!important;overflow:visible!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map{height:auto!important;min-height:0!important;overflow:visible!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas{flex:0 0 420px!important;height:420px!important;min-height:420px!important;overflow:hidden!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas svg{height:420px!important;min-height:420px!important}
+}
+
+@media(min-width:1025px){
+    body.allocation-page .event-intelligence-panel{display:flex!important;flex-direction:column!important;overflow:visible!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map{flex:1 1 auto!important;height:auto!important;min-height:0!important;padding:12px 14px!important;overflow:auto!important}
+    body.allocation-page .event-intelligence-panel .unifi-arena-map .unifi-map-canvas{flex:1 1 auto;min-height:300px}
+    body.allocation-page .unifi-arena-map .unifi-stadium-legend{position:static!important;inset:auto!important;order:0;grid-template-columns:repeat(5,minmax(0,1fr));width:auto;margin:0;padding:6px;border:1px solid #315b70;border-radius:10px;background:#0b1a2a;backdrop-filter:none}
+    body.allocation-page .unifi-arena-map .stadium-map-selection-detail{padding-right:0!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+    body.allocation-page .unifi-arena-map .stadium-map-disclaimer{display:block!important}
+    body.allocation-page .event-intelligence-panel>.security-tools-drawer{position:static!important;flex:none!important;width:auto!important;margin:8px 0 0!important}
+}
+@media(max-width:1024px){
+    body.allocation-page .unifi-arena-map .unifi-map-canvas{contain:paint}
+    body.allocation-page .unifi-arena-map .unifi-stadium-legend{position:static!important;inset:auto!important;width:auto!important;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.allocation-page .unifi-arena-map .stadium-map-selection-detail{white-space:normal!important}
+    body.allocation-page .unifi-selection-layout .ticket-option-card{grid-template-columns:64px minmax(0,1fr) auto;min-height:72px;padding:9px;gap:8px}
+    body.allocation-page .unifi-selection-layout .ticket-option-thumb{width:64px;height:52px}
+}
+@media(max-width:640px){
+    body.allocation-page .unifi-map-notice summary{grid-template-columns:auto auto minmax(0,1fr) auto;font-size:10px}
+    body.allocation-page .unifi-map-notice summary>span:not(.unifi-map-notice-icon):not(.unifi-map-notice-chevron){display:none}
+    body.allocation-page .unifi-arena-map .unifi-stadium-legend{grid-template-columns:1fr 1fr}
+    body.allocation-page .unifi-selection-layout .ticket-option-card{grid-template-columns:58px minmax(0,1fr) auto}
+    body.allocation-page .unifi-selection-layout .ticket-option-thumb{width:58px;height:48px}
+    body.allocation-page .unifi-selection-layout .ticket-option-copy strong{font-size:12px}
+    body.allocation-page .unifi-selection-layout .ticket-option-copy>span{font-size:10px}
+    body.allocation-page .unifi-selection-layout .ticket-option-price strong{font-size:14px}
+}
+
+/* Final stacking rule: only the ticket-results panel should scroll on desktop. */
+@media(min-width:1025px){
+    body.allocation-page .event-intelligence-panel .unifi-arena-map{overflow:visible!important}
+}
+
+/* Never clip wrapped legend labels. The grid gains rows at narrower widths
+   instead of forcing five tiny one-line items into a fixed-height strip. */
+.allocation-page .unifi-arena-map .unifi-stadium-legend{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    align-items:stretch;
+}
+.allocation-page .unifi-arena-map .unifi-stadium-legend .stadium-legend-item{
+    height:auto!important;
+    min-height:56px!important;
+    overflow:visible!important;
+    align-items:flex-start!important;
+}
+.allocation-page .unifi-arena-map .unifi-stadium-legend .stadium-legend-item>span:last-child{min-width:0}
+.allocation-page .unifi-arena-map .unifi-stadium-legend .stadium-legend-item small,
+.allocation-page .unifi-arena-map .unifi-stadium-legend .stadium-legend-item strong,
+.allocation-page .unifi-arena-map .unifi-stadium-legend .stadium-legend-item em{
+    display:block!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere;
+}

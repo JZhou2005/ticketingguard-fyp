@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Admin\Concerns\RespondsToAdminRequests;
 use App\Models\SecuritySetting;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SecuritySettingController extends Controller
 {
+    use RespondsToAdminRequests;
+
     public function index(): View
     {
         $settings = SecuritySetting::orderBy('id')->get();
@@ -57,7 +61,7 @@ class SecuritySettingController extends Controller
         return view('admin.settings', compact('groupedSettings'));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'settings' => ['required', 'array'],
@@ -70,6 +74,6 @@ class SecuritySettingController extends Controller
             $setting->update(['value' => $value]);
         }
         AuditLogger::record('security_settings_updated', 'medium', 'Administrator updated security threshold values.', $changed, $request);
-        return back()->with('success', 'Security thresholds updated.');
+        return $this->adminSaved($request, 'Security thresholds updated.', ['changed' => $changed]);
     }
 }

@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\CartItem;
+use App\Models\CheckoutHold;
 use App\Models\Event;
 use App\Models\Item;
 use App\Models\Order;
+use App\Models\SecurityChallenge;
 use App\Models\TicketCategory;
 use App\Models\User;
 use App\Models\Venue;
@@ -79,6 +81,58 @@ class TicketPurchaseLimitTest extends TestCase
         $this->assertDatabaseHas('security_events', ['event_type' => 'ticket_limit_updated']);
     }
 
+    public function test_eight_ticket_limit_is_shared_across_categories_in_one_concert(): void
+    {
+        [$user, $firstItem, $secondItem] = $this->concertWithCategories();
+
+        $this->actingAs($user)->post(route('cart.store', $firstItem), ['quantity' => 4])
+            ->assertRedirect('/cart');
+        $this->actingAs($user)->post(route('cart.store', $secondItem), ['quantity' => 4])
+            ->assertRedirect('/cart');
+
+        $this->actingAs($user)->post(route('cart.store', $secondItem), ['quantity' => 1])
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertDatabaseHas('cart_items', ['item_id' => $firstItem->id, 'quantity' => 4]);
+        $this->assertDatabaseHas('cart_items', ['item_id' => $secondItem->id, 'quantity' => 4]);
+    }
+
+    public function test_completed_purchases_and_active_holds_count_toward_the_concert_limit(): void
+    {
+        [$user, $firstItem, $secondItem] = $this->concertWithCategories();
+        $order = $this->completedOrder($user);
+        $order->items()->create([
+            'item_id' => $firstItem->id, 'item_name' => $firstItem->name,
+            'unit_price' => $firstItem->price, 'quantity' => 5, 'subtotal' => 250,
+        ]);
+
+        CartItem::create(['user_id' => $user->id, 'item_id' => $secondItem->id, 'quantity' => 4]);
+
+        $this->actingAs($user)->post(route('checkout.process'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHasErrors('checkout');
+
+        $user = User::factory()->create();
+        [$firstItem, $secondItem] = $this->concertItemsForUser($user);
+        $challenge = SecurityChallenge::create([
+            'user_id' => $user->id, 'session_hash' => hash('sha256', 'hold-session'),
+            'ip_address' => '127.0.0.1', 'purpose' => 'checkout', 'challenge_type' => 'drag_target',
+            'target_x' => 10, 'target_y' => 10, 'nonce_hash' => hash('sha256', 'hold-nonce'),
+            'expires_at' => now()->addMinutes(10),
+        ]);
+        CheckoutHold::create([
+            'user_id' => $user->id, 'challenge_id' => $challenge->id,
+            'lines' => [['item_id' => $firstItem->id, 'quantity' => 5]],
+            'status' => 'pending', 'expires_at' => now()->addMinutes(10),
+        ]);
+
+        CartItem::create(['user_id' => $user->id, 'item_id' => $secondItem->id, 'quantity' => 4]);
+
+        $this->actingAs($user)->post(route('checkout.process'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHasErrors('checkout');
+    }
+
     private function ticketWithLimit(int $limit): array
     {
         $user = User::factory()->create(['role' => 'user']);
@@ -103,6 +157,33 @@ class TicketPurchaseLimitTest extends TestCase
         ]);
 
         return [$user, $item, $category];
+    }
+
+    private function concertWithCategories(): array
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        [$firstItem, $secondItem] = $this->concertItemsForUser($user);
+
+        return [$user, $firstItem, $secondItem];
+    }
+
+    private function concertItemsForUser(User $user): array
+    {
+        $venue = Venue::create(['name' => 'Shared Limit Arena', 'location' => 'Kuala Lumpur']);
+        $event = Event::create([
+            'venue_id' => $venue->id, 'title' => 'Shared Limit Concert',
+            'starts_at' => now()->addMonth(), 'status' => 'on_sale',
+        ]);
+        $items = [];
+        foreach (['Category A General Admission', 'Category B General Admission'] as $name) {
+            $category = TicketCategory::create(['event_id' => $event->id, 'name' => $name, 'purchase_limit' => 8]);
+            $items[] = Item::create([
+                'ticket_category_id' => $category->id, 'name' => $name,
+                'price' => 50, 'stock' => 20, 'is_active' => true,
+            ]);
+        }
+
+        return $items;
     }
 
     private function completedOrder(User $user): Order

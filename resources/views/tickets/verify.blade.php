@@ -11,6 +11,7 @@
         <div><dt>Ticket ID</dt><dd>{{ $ticket->id }}</dd></div>
         <div><dt>Item</dt><dd>{{ $ticket->orderItem->item_name }}</dd></div>
         <div><dt>Order reference</dt><dd>{{ $ticket->orderItem->order->reference }}</dd></div>
+        <div><dt>Go to</dt><dd>{{ $ticket->locationSummary() }}</dd></div>
         <div><dt>System status</dt><dd>{{ $ticket->status }}</dd></div>
     </dl>
 </section>

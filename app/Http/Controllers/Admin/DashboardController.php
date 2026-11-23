@@ -15,10 +15,23 @@ use App\Models\SecuritySetting;
 use App\Models\ThreatAssessment;
 use App\Models\SecurityChallenge;
 use App\Models\Ticket;
+use App\Services\AdminDashboardSnapshot;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function data(Request $request, AdminDashboardSnapshot $snapshot): JsonResponse
+    {
+        $validated = $request->validate(['range' => ['sometimes', 'in:today,24h,7d']]);
+        return response()->json([
+            'ok' => true,
+            'message' => 'Dashboard updated.',
+            'data' => $snapshot->build($validated['range'] ?? '24h'),
+        ]);
+    }
+
     public function index(): View
     {
         return view('admin.dashboard', [

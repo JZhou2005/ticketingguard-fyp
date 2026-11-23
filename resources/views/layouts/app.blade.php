@@ -30,7 +30,8 @@
                             <span class="admin-menu-label">Review activity</span>
                             <a href="{{ route('admin.alerts.index') }}" @if(request()->routeIs('admin.alerts.*')) aria-current="page" @endif>Alerts &amp; recovery</a>
                             <a href="{{ route('admin.audit-logs') }}" @if(request()->routeIs('admin.audit-logs')) aria-current="page" @endif>Audit logs</a>
-                            <a href="{{ route('admin.blacklist') }}" @if(request()->routeIs('admin.blacklist*')) aria-current="page" @endif>IP blacklist</a>
+                            <a href="{{ route('admin.risk-assessments') }}" @if(request()->routeIs('admin.risk-assessments')) aria-current="page" @endif>Risk assessments</a>
+                            <a href="{{ route('admin.blacklist') }}" @if(request()->routeIs('admin.blacklist*')) aria-current="page" @endif>Access blocks</a>
                             <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>User accounts</a>
                         </div>
                     </details>
@@ -70,6 +71,8 @@
         @yield('content')
     </main>
     <footer>TicketingGuard FYP · Secure allocation, adaptive verification and cryptographic e-tickets</footer>
+    <script src="{{ asset('js/device-fingerprint.js') }}?v={{ filemtime(public_path('js/device-fingerprint.js')) }}"></script>
+    <script src="{{ asset('js/tg-enhancements.js') }}?v={{ filemtime(public_path('js/tg-enhancements.js')) }}"></script>
     @stack('scripts')
     @auth
     @if(auth()->user()->isAdmin())
@@ -85,7 +88,7 @@
         // The notification badge updates without reloading the dashboard.
         let previousAlertCount = Number(document.getElementById('admin-alert-count')?.textContent || 0);
         let alertToastTimer;
-        setInterval(async function () {
+        if (!document.querySelector('[data-tg-dashboard-live]')) setInterval(async function () {
             try {
                 const response = await fetch(@json(route('admin.alerts.summary')), {headers: {'Accept': 'application/json'}});
                 if (!response.ok) return;

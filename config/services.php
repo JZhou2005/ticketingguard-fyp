@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'public_bank' => [
+        // Official information page used for the no-charge FYP handoff demo.
+        'fpx_info_url' => env('PUBLIC_BANK_FPX_INFO_URL', 'https://pbebank.com/en/digital-banking/pbe-online-banking/fpx/'),
+    ],
+
 ];

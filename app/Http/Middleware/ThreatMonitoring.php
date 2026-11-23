@@ -49,7 +49,10 @@ class ThreatMonitoring
         // An authenticated administrator can always reach the control plane.
         if ($request->user()?->isAdmin()) {
             $response = $next($request);
-            $this->recordRequest($request, $response->getStatusCode());
+            // Frequent admin reads are control-plane traffic, not attack evidence.
+            if (! $this->isAdminTelemetryRead($request)) {
+                $this->recordRequest($request, $response->getStatusCode());
+            }
             return $response;
         }
 
@@ -202,5 +205,12 @@ class ThreatMonitoring
             && is_string($request->input('email'))
             && User::query()->where('email', $request->input('email'))
                 ->where('role', 'admin')->where('is_active', true)->exists();
+    }
+
+    private function isAdminTelemetryRead(Request $request): bool
+    {
+        return $request->routeIs('admin.dashboard.data', 'admin.alerts.summary')
+            || ($request->isMethod('GET') && $request->expectsJson()
+                && $request->routeIs('admin.audit-logs', 'admin.blacklist', 'admin.risk-assessments'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Admin\Concerns\RespondsToAdminRequests;
 use App\Models\AccessRecoveryRequest;
 use App\Models\AdminAlert;
 use App\Models\RequestLog;
@@ -12,13 +13,17 @@ use App\Models\SecurityDevice;
 use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Services\AdminBlockEvidence;
+use App\Services\AdminBlockVersion;
 use App\Services\AuditLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SecurityBlockController extends Controller
 {
+    use RespondsToAdminRequests;
+
     public function show(SecurityBlock $securityBlock, AdminBlockEvidence $evidence): View
     {
         $ip = $securityBlock->scope === 'device'
@@ -33,9 +38,10 @@ class SecurityBlockController extends Controller
         ]);
     }
 
-    public function destroy(Request $request, SecurityBlock $securityBlock): RedirectResponse
+    public function destroy(Request $request, SecurityBlock $securityBlock): JsonResponse|RedirectResponse
     {
         $note = $this->note($request);
+        AdminBlockVersion::requireFresh($request, $securityBlock);
         $subject = $securityBlock->scope === 'device' ? 'security_device_id' : 'user_id';
         $subjectId = $securityBlock->scope === 'device' ? $securityBlock->security_device_id : $securityBlock->user_id;
         $securityBlock->update([
@@ -52,15 +58,18 @@ class SecurityBlockController extends Controller
             'scope' => $securityBlock->scope,
             'admin_note' => $note,
         ], $request);
-        return back()->with('success', 'This block was removed. Other device, account, or IP blocks remain in force.');
+        return $this->adminSaved($request, 'This block was removed. Other device, account, or IP blocks remain in force.', [
+            'state' => 'released', 'version' => AdminBlockVersion::of($securityBlock->fresh()),
+        ]);
     }
 
-    public function extend(Request $request, SecurityBlock $securityBlock): RedirectResponse
+    public function extend(Request $request, SecurityBlock $securityBlock): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'note' => ['required', 'string', 'min:8', 'max:500'],
         ]);
+        AdminBlockVersion::requireFresh($request, $securityBlock);
         $base = $securityBlock->blocked_until->isFuture() ? $securityBlock->blocked_until : now();
         $securityBlock->update([
             'blocked_until' => $base->copy()->addMinutes((int) $data['duration_minutes']),
@@ -72,21 +81,24 @@ class SecurityBlockController extends Controller
             'duration_minutes' => $data['duration_minutes'],
             'admin_note' => $data['note'],
         ], $request);
-        return back()->with('success', 'Block extended.');
+        return $this->adminSaved($request, 'Block extended.', [
+            'state' => 'active', 'ends_at' => $securityBlock->blocked_until->format('d M Y H:i:s'),
+            'version' => AdminBlockVersion::of($securityBlock->fresh()),
+        ]);
     }
 
-    public function blockAccount(Request $request, User $user): RedirectResponse
+    public function blockAccount(Request $request, User $user): JsonResponse|RedirectResponse
     {
         abort_if($user->isAdmin(), 422, 'Administrator accounts cannot be blocked here.');
         return $this->createManualBlock($request, 'account', null, $user->id);
     }
 
-    public function blockDevice(Request $request, SecurityDevice $securityDevice): RedirectResponse
+    public function blockDevice(Request $request, SecurityDevice $securityDevice): JsonResponse|RedirectResponse
     {
         return $this->createManualBlock($request, 'device', $securityDevice->id, null);
     }
 
-    public function allowlist(Request $request): RedirectResponse
+    public function allowlist(Request $request): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'scope' => ['required', 'in:ip,device,account'],
@@ -114,10 +126,12 @@ class SecurityBlockController extends Controller
             'scope' => $entry->scope,
             'admin_note' => $data['note'],
         ], $request);
-        return back()->with('success', 'Temporary allowlist entry created. Other scopes remain protected.');
+        return $this->adminSaved($request, 'Temporary allowlist entry created. Other scopes remain protected.', [
+            'allowlist_id' => $entry->id,
+        ]);
     }
 
-    private function createManualBlock(Request $request, string $scope, ?int $deviceId, ?int $userId): RedirectResponse
+    private function createManualBlock(Request $request, string $scope, ?int $deviceId, ?int $userId): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
@@ -139,7 +153,9 @@ class SecurityBlockController extends Controller
             'scope' => $scope,
             'admin_note' => $data['note'],
         ], $request);
-        return back()->with('success', 'Block created.');
+        return $this->adminSaved($request, 'Block created.', [
+            'block_id' => $block->id, 'block_url' => route('admin.blocks.show', $block),
+        ]);
     }
 
     private function note(Request $request): string

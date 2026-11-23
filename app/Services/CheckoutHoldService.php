@@ -11,7 +11,7 @@ use RuntimeException;
 
 class CheckoutHoldService
 {
-    public function __construct(private readonly TicketPurchaseLimitService $limits) {}
+    public function __construct(private readonly TicketPurchaseLimitService $limits, private readonly SeatAvailabilityService $seats) {}
 
     public function releaseExpired(): void
     {
@@ -30,6 +30,7 @@ class CheckoutHoldService
             foreach ($hold->lines as $line) {
                 Item::query()->whereKey($line['item_id'])->increment('stock', $line['quantity']);
             }
+            $this->seats->releaseHold((string) $hold->challenge_id);
             $hold->update(['status' => 'expired']);
             $hold->challenge()->whereNull('completed_at')->update(['expires_at' => now()]);
         }, 3);
@@ -56,6 +57,7 @@ class CheckoutHoldService
 
             $lines = [];
             $pendingByGroup = [];
+            $pendingByEvent = [];
             foreach ($cartItems as $cartItem) {
                 $item = Item::query()->with('ticketCategory')->lockForUpdate()->findOrFail($cartItem->item_id);
                 if (! $item->is_active || $item->stock < $cartItem->quantity) {
@@ -66,9 +68,36 @@ class CheckoutHoldService
                 if ($this->limits->purchasedQuantity($user, $item) + $this->limits->heldQuantity($user, $item) + $pendingByGroup[$group] > $this->limits->limitFor($item)) {
                     throw new RuntimeException($this->limits->message($item));
                 }
+                $eventId = $item->ticketCategory?->event_id;
+                if ($eventId) {
+                    $pendingByEvent[$eventId] = ($pendingByEvent[$eventId] ?? 0) + $cartItem->quantity;
+                    if ($this->limits->purchasedEventQuantity($user, $item)
+                        + $this->limits->heldEventQuantity($user, $item)
+                        + $pendingByEvent[$eventId] > TicketPurchaseLimitService::EVENT_LIMIT) {
+                        throw new RuntimeException($this->limits->eventMessage());
+                    }
+                }
                 $item->decrement('stock', $cartItem->quantity);
+                $selectedSeats = $this->seats->enabled($item->ticketCategory) && $this->seats->hasVerifiedLayout($item->ticketCategory)
+                    ? $this->seats->reserveLocationsForHold(
+                        $item->ticketCategory,
+                        $cartItem->selected_seats ?? [],
+                        $cartItem->seat_section,
+                        (int) $cartItem->quantity,
+                        (string) $challenge->id,
+                        now()->addMinutes(10),
+                    )
+                    : [];
+                $selectedLocations = $selectedSeats;
+                $seatFee = count($cartItem->selected_seats ?? []) > 0
+                    ? count($selectedLocations) * (float) $item->ticketCategory?->seat_selection_fee
+                    : 0;
                 $lines[] = ['item_id' => $item->id, 'item_name' => $item->name,
-                    'unit_price' => $item->price, 'quantity' => $cartItem->quantity];
+                    'unit_price' => $item->price, 'quantity' => $cartItem->quantity,
+                    'selected_section' => $cartItem->seat_section,
+                    'selected_seats' => array_column($selectedLocations, 'seat'),
+                    'selected_locations' => $selectedLocations,
+                    'seat_fee' => $seatFee];
             }
             if ($lines === []) {
                 throw new RuntimeException('Your cart is empty.');

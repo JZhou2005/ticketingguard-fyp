@@ -4,7 +4,7 @@
 @section('content')
 @php
     $ticketCount = $order->items->sum(fn ($item) => $item->tickets->count());
-    $paymentLabels = ['tng' => 'TNG eWallet', 'boost' => 'Boost eWallet', 'fpx' => 'FPX Online Banking', 'card' => 'Credit / Debit Card', 'demo_gateway' => 'Demo Gateway'];
+    $paymentLabels = ['tng' => 'TNG eWallet', 'boost' => 'Boost eWallet', 'fpx' => 'FPX Online Banking', 'public_bank_fpx' => 'Public Bank via FPX', 'card' => 'Credit / Debit Card', 'demo_gateway' => 'Demo Gateway'];
 @endphp
 
 <section class="purchase-success-page">
@@ -33,6 +33,8 @@
 
     <div class="actions success-actions">
         <a class="button" href="{{ route('tickets.index') }}">View my e-tickets</a>
+        <a class="button accent" href="{{ route('checkout.tickets.pdf', $order) }}">Download {{ $ticketCount }} e-ticket{{ $ticketCount === 1 ? '' : 's' }} PDF</a>
+        <a class="button secondary" href="{{ route('checkout.receipt', $order) }}">View order receipt</a>
         <a class="button secondary" href="{{ route('items.index') }}">Continue browsing</a>
     </div>
 </section>
