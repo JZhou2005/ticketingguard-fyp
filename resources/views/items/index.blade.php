@@ -12,8 +12,20 @@
 
 <section class="performer-section" aria-labelledby="performer-heading">
     <div class="performer-heading"><div><p class="eyebrow">DISCOVER LIVE MUSIC</p><h2 id="performer-heading">Featured performers</h2></div><span>{{ $events->count() }} upcoming tours</span></div>
+    @php
+        $featuredTitles = [
+            'BigBang: World Tour 2027',
+            'BTS World Tour: Kuala Lumpur',
+            'Jay Chou World Tour: Kuala Lumpur',
+            'Alan Tam Live in Kuala Lumpur',
+            'Westlife Live in Kuala Lumpur',
+        ];
+        $featuredEvents = collect($featuredTitles)
+            ->map(fn ($title) => $events->firstWhere('title', $title))
+            ->filter();
+    @endphp
     <div class="performer-strip">
-        @foreach($events->take(5) as $featured)
+        @foreach($featuredEvents as $featured)
             @php
                 $featuredItem = $featured->ticketCategories->pluck('item')
                     ->filter(fn ($candidate) => $candidate?->is_active && $candidate->stock > 0)
@@ -21,7 +33,7 @@
             @endphp
             <a class="performer-card" href="{{ $featuredItem ? route('items.show', $featuredItem) : route('items.index', ['sale' => 'presale']) }}">
                 <img src="{{ $featured->image_url }}" alt="" loading="lazy">
-                <span><strong>{{ $featured->title }}</strong><small>{{ $featured->starts_at->format('d M Y') }} · {{ $featured->venue->name }}</small></span>
+                <span><strong>{{ $featured->title }}</strong><small>{{ $featured->dateRangeLabel() }} · {{ $featured->venue->name }}</small></span>
             </a>
         @endforeach
     </div>
@@ -51,7 +63,7 @@
             <span class="event-sale-badge {{ $event->status }}">{{ $saleLabel }}</span>
         </div>
         <div class="event-card-body">
-            <p class="event-date">{{ $event->starts_at->format('D · d M Y · H:i') }}</p>
+            <p class="event-date">{{ $event->scheduleLabel() }}</p>
             <h3>{{ $event->title }}</h3>
             <p>{{ $event->venue->name }} · {{ $event->venue->location }}</p>
             <div class="event-card-stats">

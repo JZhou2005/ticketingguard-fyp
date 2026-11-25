@@ -17,6 +17,7 @@ use App\Services\SecurityChallengeManager;
 use App\Services\TicketPurchaseLimitService;
 use App\Services\SeatAvailabilityService;
 use App\Services\TicketPdfService;
+use App\Services\OrderTicketEmailDispatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,6 +34,7 @@ class CheckoutController extends Controller
         private readonly CheckoutHoldService $holds,
         private readonly SeatAvailabilityService $seats,
         private readonly TicketPdfService $ticketPdf,
+        private readonly OrderTicketEmailDispatcher $ticketEmails,
     ) {}
 
     public function store(Request $request): RedirectResponse
@@ -238,6 +240,7 @@ class CheckoutController extends Controller
                 'order_reference' => $order->reference,
                 'total' => $order->fresh()->total,
             ], $request);
+            $this->ticketEmails->dispatch($order->fresh());
             if ($completedChallenge instanceof SecurityChallenge) {
                 $this->challengeManager->consume($completedChallenge, $request);
             }

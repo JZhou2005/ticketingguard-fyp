@@ -18,6 +18,7 @@
         const status = card.querySelector('[data-seat-picker-status]');
         const savedLabel = card.querySelector('[data-seat-saved-label]');
         const savedNote = card.querySelector('[data-seat-saved-note]');
+        const rowTabs = Array.from(card.querySelectorAll('[data-seat-row-filter]'));
         const currentMode = card.dataset.currentMode || 'pending';
         const seatKey = button => `${button.dataset.seatSection}::${button.dataset.seatLabel}`;
         const keyParts = key => {
@@ -71,6 +72,15 @@
                 tab.classList.toggle('is-active', active);
                 tab.setAttribute('aria-selected', active ? 'true' : 'false');
                 tab.disabled = mode === 'manual' && tab.dataset.seatSectionFilter === '';
+            });
+            rowTabs.forEach(tab => {
+                const row = tab.dataset.seatRowFilter || 'all';
+                const availableInRow = row === 'all'
+                    ? buttons.filter(button => (!activeSection || button.dataset.seatSection === activeSection) && button.dataset.seatStatus === 'available').length
+                    : buttons.filter(button => button.dataset.seatSection === activeSection && button.dataset.seatRow === row && button.dataset.seatStatus === 'available').length;
+                const count = tab.querySelector('[data-seat-row-available]');
+                if (count) count.textContent = availableInRow;
+                tab.disabled = row !== 'all' && mode === 'manual' && availableInRow < quantity;
             });
         }
 
@@ -160,7 +170,7 @@
         });
 
         card.querySelectorAll('[data-seat-row-filter]').forEach(tab => tab.addEventListener('click', function () {
-            if (tab.dataset.seatSection && tab.dataset.seatSection !== activeSection) return;
+            if (tab.disabled) return;
             activeRow = tab.dataset.seatRowFilter || 'all';
             render();
         }));

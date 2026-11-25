@@ -9,6 +9,13 @@
     $verified = (bool) ($seatMap['verified'] ?? false);
     $sections = $seatMap['sections'] ?? [];
     $activeSection = $cartItem->seat_section ?: ($mode === 'manual' ? ($sections[0]['label'] ?? null) : null);
+    $rowLabels = collect($sections)
+        ->flatMap(fn (array $section): array => array_keys($section['rows'] ?? []))
+        ->map(fn ($row): string => (string) $row)
+        ->unique()
+        ->values();
+    $initialRowSection = collect($sections)->first(fn (array $section): bool => ($section['label'] ?? null) === $activeSection)
+        ?: ($sections[0] ?? []);
     $confirmed = $mode === 'auto' || ($verified && $mode === 'manual');
 @endphp
 
@@ -77,11 +84,9 @@
                 </div>
                 <div class="cart-seat-row-tabs" role="tablist" aria-label="Available seat rows">
                     <button type="button" class="cart-seat-row-tab is-active" data-seat-row-filter="all" role="tab" aria-selected="true">All rows</button>
-                    @foreach($sections as $section)
-                        @foreach($section['rows'] as $row => $rowSeats)
-                            @php($availableInRow = collect($rowSeats)->where('status', 'available')->count())
-                            <button type="button" class="cart-seat-row-tab" data-seat-section="{{ $section['label'] }}" data-seat-row-filter="{{ $row }}" role="tab" aria-selected="false" @disabled($availableInRow < $cartItem->quantity)>Row {{ $row }} <small>{{ $availableInRow }}</small></button>
-                        @endforeach
+                    @foreach($rowLabels as $row)
+                        @php($availableInRow = collect($initialRowSection['rows'][$row] ?? [])->where('status', 'available')->count())
+                        <button type="button" class="cart-seat-row-tab" data-seat-row-filter="{{ $row }}" role="tab" aria-selected="false" @disabled($availableInRow < $cartItem->quantity)>Row {{ $row }} <small data-seat-row-available>{{ $availableInRow }}</small></button>
                     @endforeach
                 </div>
                 <div class="cart-seat-grid-wrap" data-cart-seat-grid-wrap tabindex="0" aria-label="Seat picker. Use arrow keys to move between seats.">

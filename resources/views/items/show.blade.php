@@ -122,6 +122,22 @@
             }
         }
     }
+    $currentUnifiMap = $categoryMaps[$item->ticket_category_id] ?? [];
+    $currentUnifiSections = collect($currentUnifiMap['sections'] ?? [])
+        ->pluck('label')
+        ->filter()
+        ->values();
+    $currentUnifiZone = filled($item->ticketCategory->allocation_zone)
+        ? $item->ticketCategory->allocation_zone
+        : null;
+    $currentUnifiAllocation = strtolower($item->ticketCategory->name);
+    $currentUnifiIsStanding = str_contains($currentUnifiAllocation, 'standing') || str_contains($currentUnifiAllocation, 'pit');
+    $currentUnifiIsGeneral = str_contains($currentUnifiAllocation, 'general admission');
+    $currentUnifiLocation = $currentUnifiIsStanding || $currentUnifiIsGeneral
+        ? ($currentUnifiZone ?: ($currentUnifiIsStanding ? 'Standing area' : 'General admission')).' · No reserved seat'
+        : ($currentUnifiSections->isNotEmpty()
+            ? 'Choose a section · '.$currentUnifiSections->implode(', ')
+            : 'Reserved seating · section selected during allocation');
 @endphp
 
 <header class="event-purchase-header">
@@ -130,7 +146,7 @@
         <div>
             <p class="eyebrow">PROTECTED TICKET ALLOCATION</p>
             <h1>{{ $event->title }}</h1>
-            <p>{{ $event->starts_at->format('D, d M Y · H:i') }} · {{ $event->venue->name }}, {{ $event->venue->location }}</p>
+            <p>{{ $event->scheduleLabel() }} · {{ $event->venue->name }}, {{ $event->venue->location }}</p>
         </div>
     </div>
     <div class="event-purchase-actions">
@@ -221,10 +237,12 @@
                 </div>
             </div>
             <nav class="ticket-filter-chips" data-ticket-filters aria-label="Filter ticket options">
-                <button type="button" class="ticket-filter-chip selected" data-ticket-filter="all">All</button>
-                @foreach($eventItems->unique(fn ($eventItem) => $eventItem->ticketCategory->name)->values() as $eventItem)
-                    <button type="button" class="ticket-filter-chip" data-ticket-filter="{{ $eventItem->ticketCategory->id }}">{{ $eventItem->ticketCategory->name }}</button>
-                @endforeach
+                @if(! $isUnifi)
+                    <button type="button" class="ticket-filter-chip selected" data-ticket-filter="all">All</button>
+                    @foreach($eventItems->unique(fn ($eventItem) => $eventItem->ticketCategory->name)->values() as $eventItem)
+                        <button type="button" class="ticket-filter-chip" data-ticket-filter="{{ $eventItem->ticketCategory->id }}">{{ $eventItem->ticketCategory->name }}</button>
+                    @endforeach
+                @endif
             </nav>
         </div>
 
@@ -233,6 +251,51 @@
             <input id="ticket-quantity" type="number" name="quantity" min="1" max="{{ max(1, $maxSelectable) }}" value="1" @disabled($maxSelectable === 0)>
 
             <div class="ticket-list-view" data-ticket-list-view>
+                @if($isUnifi)
+                    <section class="unifi-selection-card" data-unifi-selection-card aria-labelledby="unifi-selection-card-title"
+                        data-selection-tier-id="{{ $item->ticket_category_id }}"
+                        data-selection-category="{{ $item->ticketCategory->name }}"
+                        data-selection-price="{{ number_format((float) $item->price, 2, '.', '') }}"
+                        data-selection-stock="{{ (int) $item->stock }}"
+                        data-selection-location="{{ $currentUnifiLocation }}"
+                        data-selection-seat-fee="{{ number_format((float) $item->ticketCategory->seat_selection_fee, 2, '.', '') }}"
+                        data-selection-exact="{{ $item->seat_exact_selection_enabled ? '1' : '0' }}">
+                        <div class="unifi-selection-card-heading">
+                            <div>
+                                <p class="eyebrow">YOUR CURRENT CHOICE</p>
+                                <h3 id="unifi-selection-card-title" data-unifi-selection-category>{{ $item->ticketCategory->name }}</h3>
+                            </div>
+                            <span class="unifi-selection-card-status" data-unifi-selection-status>{{ $item->stock > 0 ? 'Available' : 'Sold out' }}</span>
+                        </div>
+                        <div class="unifi-selection-card-grid">
+                            <div><span>Area</span><strong data-unifi-selection-location>{{ $currentUnifiLocation }}</strong></div>
+                            <div><span>Quantity</span><strong data-unifi-selection-quantity>1 ticket</strong></div>
+                            <div><span>Price</span><strong data-unifi-selection-price>RM {{ number_format((float) $item->price, 2) }} <small>per ticket</small></strong></div>
+                            <div><span>Availability</span><strong data-unifi-selection-availability>{{ number_format((int) $item->stock) }} category tickets</strong></div>
+                        </div>
+                        <p class="unifi-selection-card-note" data-unifi-selection-note>
+                            @if($item->seat_exact_selection_enabled)
+                                Exact seats can be chosen in the cart for RM {{ number_format((float) $item->ticketCategory->seat_selection_fee, 2) }} per ticket. Automatic allocation has no seat-choice fee.
+                            @elseif($currentUnifiIsStanding || $currentUnifiIsGeneral)
+                                This is an entry area. No reserved seat will be issued.
+                            @else
+                                Seats are allocated within the selected category and confirmed again during checkout.
+                            @endif
+                        </p>
+                        <button class="button accent unifi-selection-card-continue" type="submit" data-continue-button @disabled($maxSelectable === 0)>
+                            {{ $maxSelectable > 0 ? 'Continue to cart' : ($item->stock === 0 ? 'Sold out' : 'Account limit reached') }}
+                        </button>
+                    </section>
+                    <details class="unifi-secondary-details">
+                        <summary><span>Browse categories and section details</span><small>Optional</small></summary>
+                        <div class="unifi-secondary-details-body">
+                            <nav class="ticket-filter-chips" data-unifi-secondary-filters aria-label="Filter ticket options">
+                                <button type="button" class="ticket-filter-chip selected" data-ticket-filter="all">All categories</button>
+                                @foreach($eventItems->unique(fn ($eventItem) => $eventItem->ticketCategory->name)->values() as $eventItem)
+                                    <button type="button" class="ticket-filter-chip" data-ticket-filter="{{ $eventItem->ticketCategory->id }}">{{ $eventItem->ticketCategory->name }}</button>
+                                @endforeach
+                            </nav>
+                @endif
                 @if($isUnifi && $hasVerifiedUnifiMap)
                     <section class="national-section-results unifi-section-results" data-unifi-section-results aria-labelledby="unifi-section-results-title">
                         <div class="national-section-results-heading">
@@ -302,12 +365,15 @@
                             $isStanding = str_contains($tierName, 'standing') || str_contains($tierName, 'pit');
                             $isGeneral = str_contains($tierName, 'general admission');
                             $configuredZone = filled($eventItem->ticketCategory->allocation_zone) ? $eventItem->ticketCategory->allocation_zone : null;
+                            $optionLocation = $hasAssignedSeats
+                                ? 'Choose a configured section'
+                                : (($configuredZone ?: ($isStanding ? 'Standing area' : ($isGeneral ? 'General admission' : 'Admission area'))).' · No reserved seat');
                             $cardLines = $hasAssignedSeats && $hasVerifiedSeatMap
                                 ? ['N tickets together', 'Choose seats in your cart']
                                 : ($hasAssignedSeats ? ['Reserved seating', 'Automatic allocation; exact location pending'] : ($isStanding ? ['Standing area'.($configuredZone ? ' · '.$configuredZone : ''), 'No reserved seat · No assigned seat'] : ($isGeneral ? ['General admission'.($configuredZone ? ' · '.$configuredZone : ''), 'No reserved seat · No assigned seat'] : ['Admission category', 'No numbered seat'])));
                             $tierColour = $isStanding ? '#d9563e' : ($isGeneral ? '#4c987f' : '#3677b8');
                         @endphp
-                        <a class="ticket-option-card {{ $eventItem->is($item) ? 'selected' : '' }}" href="{{ route('items.show', $eventItem) }}" data-option-card data-tier-option data-tier-filter-id="{{ $eventItem->ticketCategory->id }}" data-tier-stock="{{ $eventItem->stock }}" data-tier-allowance="{{ $eventItem->remaining_purchase_allowance }}" data-option-seated="{{ $hasAssignedSeats ? '1' : '0' }}" data-option-exact="{{ $hasVerifiedSeatMap ? '1' : '0' }}" data-option-current="{{ $eventItem->is($item) ? '1' : '0' }}" @if($eventItem->is($item)) aria-current="true" @endif>
+                        <a class="ticket-option-card {{ $eventItem->is($item) ? 'selected' : '' }}" href="{{ route('items.show', $eventItem) }}" data-option-card data-tier-option data-tier-filter-id="{{ $eventItem->ticketCategory->id }}" data-tier-stock="{{ $eventItem->stock }}" data-tier-allowance="{{ $eventItem->remaining_purchase_allowance }}" data-option-category="{{ $eventItem->ticketCategory->name }}" data-option-price="{{ number_format((float) $eventItem->price, 2, '.', '') }}" data-option-zone="{{ $configuredZone }}" data-option-location="{{ $optionLocation }}" data-option-seat-fee="{{ number_format((float) $eventItem->ticketCategory->seat_selection_fee, 2, '.', '') }}" data-option-seated="{{ $hasAssignedSeats ? '1' : '0' }}" data-option-exact="{{ $hasVerifiedSeatMap ? '1' : '0' }}" data-option-current="{{ $eventItem->is($item) ? '1' : '0' }}" @if($eventItem->is($item)) aria-current="true" @endif>
                             <span class="ticket-option-thumb" style="--tier-colour:{{ $tierColour }}">
                                 @if($event->image_url)<img src="{{ $event->image_url }}" alt="">@else<span aria-hidden="true">◆</span>@endif
                             </span>
@@ -323,6 +389,10 @@
                     @endforeach
                 </div>
                 <p class="ticket-list-note">Each ticket gets its own QR e-ticket in My tickets after checkout. <button type="button" class="info-button" title="These are FYP demonstration inclusions, not organizer-promised extras." aria-label="About ticket inclusions">i</button></p>
+                @if($isUnifi)
+                        </div>
+                    </details>
+                @endif
             </div>
 
         </form>
@@ -332,7 +402,9 @@
 <aside class="sticky-selection-bar" data-selection-summary aria-live="polite">
     <div><span>Selection</span><strong data-selected-count>1 ticket</strong><small data-selected-seats>Seats are chosen in your cart</small></div>
     <div><span>Estimated total</span><strong data-selected-total>RM {{ number_format((float) $item->price, 2) }}</strong><small data-hold-status>Availability rechecked at checkout</small></div>
-    <button class="button accent" form="ticket-selection-form" type="submit" data-continue-button @disabled($maxSelectable === 0)>{{ $maxSelectable > 0 ? 'Continue to cart' : ($item->stock === 0 ? 'Sold out' : 'Account limit reached') }}</button>
+    @if(! $isUnifi)
+        <button class="button accent" form="ticket-selection-form" type="submit" data-continue-button @disabled($maxSelectable === 0)>{{ $maxSelectable > 0 ? 'Continue to cart' : ($item->stock === 0 ? 'Sold out' : 'Account limit reached') }}</button>
+    @endif
 </aside>
 @endsection
 @push('scripts')

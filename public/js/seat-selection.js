@@ -43,6 +43,14 @@
     const mapTierFilters = Array.from(document.querySelectorAll('[data-map-tier-filter]'));
     const mapFilterStatus = document.querySelector('[data-map-filter-status]');
     const mapSelectionDetail = document.querySelector('[data-map-selection-detail]');
+    const unifiSelectionCard = document.querySelector('[data-unifi-selection-card]');
+    const unifiSelectionCategory = unifiSelectionCard?.querySelector('[data-unifi-selection-category]');
+    const unifiSelectionLocation = unifiSelectionCard?.querySelector('[data-unifi-selection-location]');
+    const unifiSelectionQuantity = unifiSelectionCard?.querySelector('[data-unifi-selection-quantity]');
+    const unifiSelectionPrice = unifiSelectionCard?.querySelector('[data-unifi-selection-price]');
+    const unifiSelectionAvailability = unifiSelectionCard?.querySelector('[data-unifi-selection-availability]');
+    const unifiSelectionStatus = unifiSelectionCard?.querySelector('[data-unifi-selection-status]');
+    const unifiSelectionNote = unifiSelectionCard?.querySelector('[data-unifi-selection-note]');
     const mapCurrentTierId = mapContainer?.dataset.mapCurrentTierId || form.dataset.currentTierId;
     const viewBox = mapSvg?.viewBox?.baseVal;
     const mapViewBox = {
@@ -191,6 +199,51 @@
         mapTierFilters.forEach((filter) => filter.classList.toggle('selected', filter.dataset.mapTierFilter === String(tierId)));
     }
 
+    function updateUnifiSelectionCard(node = null, tierId = null) {
+        if (!unifiSelectionCard) return;
+        const targetTierId = String(tierId || node?.dataset.mapTierId || mapCurrentTierId || '');
+        const option = optionCards.find((card) => card.dataset.tierFilterId === targetTierId);
+        const category = node?.dataset.mapSectionCategory || option?.dataset.optionCategory || unifiSelectionCard.dataset.selectionCategory || 'Ticket category';
+        const sectionPrice = node?.dataset.mapSectionPrice || '';
+        const price = sectionPrice || node?.dataset.mapPrice || option?.dataset.optionPrice || unifiSelectionCard.dataset.selectionPrice || '0.00';
+        const sectionStock = node?.dataset.mapSectionStock || '';
+        const stock = sectionStock || node?.dataset.mapAvailable || option?.dataset.tierStock || unifiSelectionCard.dataset.selectionStock || '0';
+        const isSection = Boolean(node?.dataset.mapSectionLabel && sectionPrice);
+        const type = node?.dataset.mapSectionType || '';
+        const location = node
+            ? (isSection ? 'Section ' + node.dataset.mapSectionLabel : node.dataset.mapSectionLabel + ' · ' + (type || 'Configured area'))
+            : (option?.dataset.optionLocation || unifiSelectionCard.dataset.selectionLocation || 'Choose a configured area');
+        const fee = option?.dataset.optionSeatFee || unifiSelectionCard.dataset.selectionSeatFee || '0.00';
+        const exact = option?.dataset.optionExact === '1' || unifiSelectionCard.dataset.selectionExact === '1';
+        const numericStock = Number(stock || 0);
+
+        unifiSelectionCard.dataset.selectionTierId = targetTierId;
+        unifiSelectionCard.dataset.selectionCategory = category;
+        unifiSelectionCard.dataset.selectionPrice = price;
+        unifiSelectionCard.dataset.selectionStock = stock;
+        if (unifiSelectionCategory) unifiSelectionCategory.textContent = category;
+        if (unifiSelectionLocation) unifiSelectionLocation.textContent = location;
+        if (unifiSelectionQuantity) unifiSelectionQuantity.textContent = ticketQuantityLabel(currentQuantity);
+        if (unifiSelectionPrice) unifiSelectionPrice.innerHTML = 'RM ' + Number(price).toFixed(2) + ' <small>per ticket</small>';
+        if (unifiSelectionAvailability) unifiSelectionAvailability.textContent = isSection
+            ? numericStock.toLocaleString() + ' available in section'
+            : numericStock.toLocaleString() + ' category tickets';
+        if (unifiSelectionStatus) {
+            unifiSelectionStatus.textContent = numericStock >= currentQuantity ? 'Available' : (numericStock > 0 ? 'Only ' + numericStock + ' left' : 'Sold out');
+            unifiSelectionStatus.classList.toggle('is-limited', numericStock < currentQuantity && numericStock > 0);
+            unifiSelectionStatus.classList.toggle('is-sold-out', numericStock === 0);
+        }
+        if (unifiSelectionNote) {
+            if (type.toLowerCase().includes('no reserved seat') || option?.dataset.optionLocation?.toLowerCase().includes('no reserved seat')) {
+                unifiSelectionNote.textContent = 'This is an entry area. No reserved seat will be issued.';
+            } else if (exact) {
+                unifiSelectionNote.textContent = 'Exact seats can be chosen in the cart for RM ' + Number(fee).toFixed(2) + ' per ticket. Automatic allocation has no seat-choice fee.';
+            } else {
+                unifiSelectionNote.textContent = 'Seats are allocated within the selected category and confirmed again during checkout.';
+            }
+        }
+    }
+
     function applyTicketFilter(filter) {
         filterChips.forEach((chip) => chip.classList.toggle('selected', filter === 'all' ? chip.dataset.ticketFilter === 'all' : chip.dataset.ticketFilter === String(filter)));
         optionCards.forEach((card) => {
@@ -207,6 +260,7 @@
         // unrelated reserved cards cannot look like the current selection.
         if (sectionResults) sectionResults.hidden = filter !== 'all' && matchingMapCards.length === 0;
         if (emptyMessage) emptyMessage.hidden = filter === 'all' || matchingMapCards.length > 0;
+        updateUnifiSelectionCard(null, filter === 'all' ? mapCurrentTierId : filter);
     }
 
     function setMapSectionHighlight(node) {
@@ -231,10 +285,15 @@
                 ? `${node.dataset.mapSectionLabel} · ${node.dataset.mapSectionCategory} · ${priceLabel} · ${stockLabel} · ${node.dataset.mapSectionType}. ${mapContainer?.classList.contains('map-is-illustrative') ? 'Illustrative filter only; exact location is not assigned.' : 'This section is mapped to the selected category.'}`
                 : 'Select a numbered section or named zone to see its category, price scope, and current availability.';
         }
+        updateUnifiSelectionCard(node, tierId);
     }
 
     function selectMapSection(node, shouldFilter = true) {
         if (!node) return;
+        if (node.dataset.mapTierId && node.dataset.mapTierId !== String(mapCurrentTierId) && node.dataset.mapTierUrl) {
+            window.location.assign(node.dataset.mapTierUrl + '#ticket-options');
+            return;
+        }
         selectedMapSection = node;
         const tierId = node.dataset.mapTierId;
         setSelectedTier(tierId);
@@ -833,6 +892,10 @@
     mapTierFilters.forEach((filter) => filter.addEventListener('click', () => {
         const tierId = filter.dataset.mapTierFilter;
         const section = mapSectionNodes.find((candidate) => candidate.dataset.mapTierId === String(tierId));
+        if (tierId !== String(mapCurrentTierId) && section?.dataset.mapTierUrl) {
+            window.location.assign(section.dataset.mapTierUrl + '#ticket-options');
+            return;
+        }
         setSelectedTier(tierId);
         applyTicketFilter(tierId);
         if (section) selectMapSection(section);

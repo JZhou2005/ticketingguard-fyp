@@ -145,20 +145,21 @@ class CatalogExperienceTest extends TestCase
         $this->actingAs($user)->get(route('items.show', $items[0]))
             ->assertOk()
             ->assertSee('UNIFI ARENA')
+            ->assertSee('FYP demo seating guide')
             ->assertSee('Illustrative map')
-            ->assertSee('data-map-section-label="A1"', false)
-            ->assertSee('data-map-section-category="Radical Optimism VIP Lounge"', false)
-            ->assertSee('data-map-section-label="VIP STANDING ZONE"', false)
-            ->assertSee('data-map-section-label="GENERAL ADMISSION ZONE"', false)
             ->assertSee('CATEGORY OPTIONS')
             ->assertSee('No reserved seat')
             ->assertSee('category-wide stock')
             ->assertSee('data-map-zoom="reset"', false)
             ->assertSee('not guarantee the exact section', false)
+            ->assertDontSee('data-map-section-label="A1"', false)
+            ->assertDontSee('data-map-section-label="CAT 1 Front Standing Zone"', false)
+            ->assertDontSee('data-map-section-label="CAT 3 General Admission Zone"', false)
+            ->assertDontSee('class="unifi-illustrative-section"', false)
             ->assertDontSee('data-map-section-label="416"', false);
     }
 
-    public function test_configured_unifi_map_keeps_grey_guide_sections_non_sellable(): void
+    public function test_configured_unifi_map_renders_only_configured_areas(): void
     {
         $user = User::factory()->create();
         $venue = Venue::create(['name' => 'Unifi Arena', 'location' => 'Kuala Lumpur']);
@@ -195,14 +196,15 @@ class CatalogExperienceTest extends TestCase
 
         $this->actingAs($user)->get(route('items.show', $item))
             ->assertOk()
-            ->assertSee('Configured FYP demo map')
-            ->assertSee('class="unifi-illustrative-section"', false)
+            ->assertSee('FYP demo seating guide')
+            ->assertSee('Only configured event areas are shown')
             ->assertSee('data-map-section-label="A1"', false)
             ->assertSee('data-map-section-category="Radical Optimism VIP Lounge"', false)
             ->assertSee('data-map-section-label="CAT 1 Front Standing Zone"', false)
             ->assertSee('data-map-section-type="Standing area · No reserved seat"', false)
             ->assertSee('data-map-section-label="CAT 3 General Admission Zone"', false)
             ->assertSee('data-map-section-category="CAT 3 General Admission"', false)
+            ->assertSee('data-selection-location="Choose a section · A1, A2"', false)
             ->assertDontSee('data-map-section-label="419"', false)
             ->assertDontSee('data-map-section-label="401"', false);
     }
