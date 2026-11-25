@@ -36,8 +36,15 @@ Deploy the reviewed GitHub commit to a test environment first. Keep its database
    ```
 
    Do not re-run the seeder on a populated or production database: it updates demonstration users and configuration. Normal upgrades need only the migration in step 5.
-7. In Railway Networking, generate a public domain. Confirm `APP_URL` is that environment's HTTPS URL.
-8. Test registration, login, event selection, payment simulation, adaptive challenge, successful purchase, QR verification, and admin-only pages using the public URL.
+7. If the Railway database already contains the older catalog but is missing the newer local concerts, run this additive sync from the Railway service shell:
+
+   ```sh
+   php artisan db:seed --class=RailwayCatalogSeeder --force
+   ```
+
+   This command adds missing upcoming concerts, categories, items, and the existing synthetic demo seat configuration. It does not reset existing item stock, passwords, orders, pending holds, sold seats, or security settings. It is safe to run again if the command is interrupted.
+8. In Railway Networking, generate a public domain. Confirm `APP_URL` is that environment's HTTPS URL.
+9. Test registration, login, event selection, payment simulation, adaptive challenge, successful purchase, QR verification, and admin-only pages using the public URL.
 
 ## Temporary public preview from this computer
 
