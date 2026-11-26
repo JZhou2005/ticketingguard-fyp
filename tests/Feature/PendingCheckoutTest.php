@@ -72,6 +72,27 @@ class PendingCheckoutTest extends TestCase
             ->assertOk()->assertSee('Verification attempt')->assertSee('Ticket hold');
     }
 
+    public function test_retry_after_ten_minute_hold_expiry_returns_to_saved_cart(): void
+    {
+        [$user, $item] = $this->cart();
+        $this->actingAs($user)->post('/checkout', ['demo_challenge' => '1']);
+        $hold = CheckoutHold::firstOrFail();
+
+        $this->travel(11)->minutes();
+
+        $this->actingAs($user)->post(route('pending.retry', $hold))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHasErrors('checkout');
+
+        $this->assertDatabaseHas('cart_items', [
+            'user_id' => $user->id,
+            'item_id' => $item->id,
+            'quantity' => 1,
+        ]);
+        $this->assertSame('expired', $hold->fresh()->status);
+        $this->travelBack();
+    }
+
     public function test_completed_verification_consumes_hold_without_double_decrement(): void
     {
         [$user, $item] = $this->cart();

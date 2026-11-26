@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\CheckoutHold;
 use App\Models\Item;
+use App\Models\SecurityChallenge;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\Venue;
@@ -232,6 +234,73 @@ class SeatSelectionAndReceiptTest extends TestCase
             'item_id' => $item->id,
             'seat_mode' => 'pending',
         ]);
+    }
+
+    public function test_expired_challenge_retry_rebinds_held_seats_and_completes_checkout(): void
+    {
+        [$user, $item] = $this->reservedTicket();
+
+        $this->actingAs($user)->post(route('cart.store', $item), [
+            'quantity' => 2,
+            'choose_seats' => 1,
+            'seat_labels' => ['A01', 'A02'],
+        ])->assertRedirect(route('cart.index'));
+
+        $this->actingAs($user)->post(route('checkout.process'), [
+            'payment_method' => 'public_bank_fpx',
+            'demo_challenge' => '1',
+        ]);
+
+        $oldChallenge = SecurityChallenge::query()->latest()->firstOrFail();
+        $hold = CheckoutHold::query()->where('challenge_id', $oldChallenge->id)->firstOrFail();
+
+        $this->assertDatabaseHas('event_seats', [
+            'seat_label' => 'A01',
+            'status' => 'held',
+            'hold_token' => (string) $oldChallenge->id,
+        ]);
+
+        $this->travel(31)->seconds();
+
+        $retry = $this->actingAs($user)->post(route('pending.retry', $hold));
+        $newChallenge = SecurityChallenge::query()
+            ->where('id', '!=', $oldChallenge->id)
+            ->latest()->firstOrFail();
+
+        $retry->assertRedirect(route('security.challenge.show', $newChallenge));
+        $hold->refresh();
+        $this->assertSame((string) $newChallenge->id, (string) $hold->challenge_id);
+        $this->assertDatabaseHas('event_seats', [
+            'seat_label' => 'A01',
+            'status' => 'held',
+            'hold_token' => (string) $newChallenge->id,
+        ]);
+        $this->assertDatabaseMissing('event_seats', [
+            'seat_label' => 'A01',
+            'hold_token' => (string) $oldChallenge->id,
+        ]);
+
+        $nonce = session()->get("security_challenge_nonces.{$newChallenge->id}");
+        $this->postJson(route('security.challenge.verify', $newChallenge), [
+            'nonce' => $nonce,
+            'duration_ms' => 1100,
+            'points' => [
+                ['x' => 95, 'y' => 190, 't' => 0],
+                ['x' => 155, 'y' => 155, 't' => 220],
+                ['x' => 225, 'y' => 215, 't' => 440],
+                ['x' => 315, 'y' => 175, 't' => 700],
+                ['x' => $newChallenge->target_x, 'y' => $newChallenge->target_y, 't' => 1100],
+            ],
+        ])->assertOk();
+
+        $checkout = $this->actingAs($user)->post(route('checkout.process'));
+        $order = $user->orders()->latest('id')->firstOrFail();
+
+        $checkout->assertRedirect(route('checkout.success', $order));
+        $this->assertDatabaseHas('event_seats', ['seat_label' => 'A01', 'status' => 'sold']);
+        $this->assertDatabaseHas('event_seats', ['seat_label' => 'A02', 'status' => 'sold']);
+
+        $this->travelBack();
     }
 
     public function test_quantity_dialog_supports_three_tickets_and_checkout_issues_three_e_tickets(): void

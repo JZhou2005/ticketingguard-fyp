@@ -38,7 +38,11 @@ class PendingCheckoutController extends Controller
         $this->holds->releaseExpired();
         $hold->refresh();
         if ($hold->status !== 'pending' || $hold->expires_at->isPast()) {
-            return redirect()->route('pending.index')->withErrors(['checkout' => 'This allocation has expired. Add your tickets to the cart again.']);
+            $request->session()->forget(['security_challenge', 'security_challenge_required',
+                'active_security_challenge_id', 'security_challenge_passed_id', 'pending_payment_method']);
+            return redirect()->route('cart.index')->withErrors([
+                'checkout' => 'Your ten-minute ticket hold expired. Your cart and seat choices were kept; review them and start a new protected checkout.',
+            ]);
         }
         abort_unless($this->challenges->belongsToRequest($hold->challenge, $request), 403);
         $challenge = $this->challenges->issue($request);
@@ -53,6 +57,7 @@ class PendingCheckoutController extends Controller
             $this->holds->release($hold->id);
             $request->session()->forget(['security_challenge', 'security_challenge_required',
                 'active_security_challenge_id', 'security_challenge_passed_id', 'pending_payment_method']);
+            return redirect()->route('cart.index')->with('success', 'Your ticket hold expired and the seats were released. Review your cart to start a new protected checkout.');
         }
         return redirect()->route('pending.index');
     }

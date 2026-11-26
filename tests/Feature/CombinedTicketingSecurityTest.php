@@ -111,6 +111,7 @@ class CombinedTicketingSecurityTest extends TestCase
             ->assertSee('challenge-accessible-controls', false)
             ->assertSee('Move pass up', false)
             ->assertSee('Verify current pass position', false)
+            ->assertSee('challenge-retry-form', false)
             ->assertSee('Retry verification', false)
             ->assertSee('data-challenge-move="up"', false);
     }

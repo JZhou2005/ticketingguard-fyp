@@ -30,7 +30,13 @@
         </div>
         <div id="challenge-status" class="challenge-status" role="status" aria-live="polite">Drag the pass into the scanner before this attempt expires.</div>
         <p class="challenge-countdown"><span>Verification attempt <strong id="challenge-timer">--:--</strong></span><span>Ticket hold <strong id="hold-timer">--:--</strong></span></p>
-        <p class="challenge-exit"><a href="{{ route('pending.index') }}">Back to pending tickets</a> <a id="challenge-retry-link" href="{{ route('pending.index') }}" hidden>Retry verification</a></p>
+        <div class="challenge-exit">
+            <a href="{{ route('pending.index') }}">Back to pending tickets</a>
+            <form id="challenge-retry-form" method="POST" action="{{ route('pending.retry', $hold) }}" hidden>
+                @csrf
+                <button type="submit" class="button secondary challenge-retry-button">Retry verification</button>
+            </form>
+        </div>
         <noscript><div class="alert danger">JavaScript is required for this demonstration challenge.</div></noscript>
     </section>
 </div>

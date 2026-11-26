@@ -4,7 +4,7 @@
     const statusNode = document.getElementById('challenge-status');
     const controlStatusNode = document.getElementById('challenge-control-status');
     const verifyPositionButton = document.getElementById('challenge-verify-position');
-    const retryLink = document.getElementById('challenge-retry-link');
+    const retryForm = document.getElementById('challenge-retry-form');
     const successDialog = document.getElementById('challenge-complete-dialog');
     if (!configNode || !gameNode || !statusNode) return;
 
@@ -43,8 +43,8 @@
         if (expired) return;
         expired = true;
         setStatus(message, 'error');
-        setControlStatus('This attempt is closed. Return to pending tickets to request a fresh verification.');
-        if (retryLink) retryLink.hidden = false;
+        setControlStatus('This attempt is closed. Choose Retry verification to keep your pending seats and start a fresh attempt.');
+        if (retryForm) retryForm.hidden = false;
         updateControls();
     }
 

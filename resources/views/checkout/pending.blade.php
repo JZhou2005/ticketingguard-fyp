@@ -20,7 +20,14 @@
         <form class="pending-expire-form" method="POST" action="{{ route('pending.expire', $hold) }}">@csrf</form>
     </article>
 @empty
-    <div class="section-card empty-state dark-empty-state"><h2>No pending allocations</h2><p>Unfinished verification is removed after its timer expires. Completed purchases appear under My tickets.</p><a class="button accent" href="{{ route('items.index') }}">Explore concerts</a></div>
+    <div class="section-card empty-state dark-empty-state">
+        <h2>No pending allocations</h2>
+        <p>Your previous ticket hold may have expired. Your cart is still available, but seats and stock will be checked again when you start a new protected checkout.</p>
+        <div class="pending-empty-actions">
+            <a class="button accent" href="{{ route('cart.index') }}">Review cart and restart checkout</a>
+            <a class="button secondary" href="{{ route('items.index') }}">Explore concerts</a>
+        </div>
+    </div>
 @endforelse
 </section>
 @endsection

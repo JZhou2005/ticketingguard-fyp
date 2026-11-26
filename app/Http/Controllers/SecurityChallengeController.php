@@ -23,7 +23,9 @@ class SecurityChallengeController extends Controller
         $hold = CheckoutHold::query()->where('challenge_id', $challenge->id)
             ->where('user_id', $request->user()->id)->where('status', 'pending')->first();
         if (! $hold || $hold->expires_at->isPast()) {
-            return redirect()->route('pending.index')->withErrors(['challenge' => 'Your ten-minute ticket allocation expired.']);
+            return redirect()->route('cart.index')->withErrors([
+                'challenge' => 'Your ten-minute ticket hold expired. Your cart and seat choices were kept; review them and start a new protected checkout.',
+            ]);
         }
         if ($challenge->expires_at->isPast()) {
             return redirect()->route('pending.index')->withErrors([

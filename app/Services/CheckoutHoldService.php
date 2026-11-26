@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CheckoutHold;
+use App\Models\EventSeat;
 use App\Models\Item;
 use App\Models\SecurityChallenge;
 use App\Models\User;
@@ -50,6 +51,24 @@ class CheckoutHoldService
                     throw new RuntimeException('You already have a pending allocation in another session. Finish or release it first.');
                 }
                 if ($existing->challenge_id !== $challenge->id) {
+                    // A retry creates a new challenge, but the same pending
+                    // hold must keep ownership of its already-held seats.
+                    // Move the token atomically so finalisation and expiry
+                    // can still find those exact rows.
+                    $oldHoldToken = (string) $existing->challenge_id;
+                    EventSeat::query()
+                        ->where('status', 'held')
+                        ->where('hold_token', $oldHoldToken)
+                        ->lockForUpdate()
+                        ->get();
+                    EventSeat::query()
+                        ->where('status', 'held')
+                        ->where('hold_token', $oldHoldToken)
+                        ->update([
+                            'hold_token' => (string) $challenge->id,
+                            'hold_expires_at' => $existing->expires_at,
+                            'updated_at' => now(),
+                        ]);
                     $existing->update(['challenge_id' => $challenge->id]);
                 }
                 return $existing;
