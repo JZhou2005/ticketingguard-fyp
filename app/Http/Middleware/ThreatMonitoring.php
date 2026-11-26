@@ -35,9 +35,15 @@ class ThreatMonitoring
             $limit = $request->isMethod('POST') ? 10 : 30;
             $key = 'access-help:'.$request->method().':'.($this->blocks->deviceId($request) ?: $ip);
             if (RateLimiter::tooManyAttempts($key, $limit)) {
+                $retryAfter = RateLimiter::availableIn($key);
                 $this->recordRequest($request, 429);
-                return response('Please wait before trying again.', 429, [
-                    'Retry-After' => (string) RateLimiter::availableIn($key),
+                return response()->view('errors.rate-limited', [
+                    'retryAfter' => $retryAfter,
+                    'retryAt' => now()->addSeconds($retryAfter),
+                    'retryUrl' => $request->getRequestUri(),
+                    'showRecoveryLink' => false,
+                ], 429, [
+                    'Retry-After' => (string) $retryAfter,
                 ]);
             }
             RateLimiter::hit($key, 60);
@@ -115,7 +121,13 @@ class ThreatMonitoring
             ], $request);
             $this->escalateIfNecessary($request);
             $this->recordRequest($request, 429);
-            return response()->view('errors.rate-limited', ['retryAfter' => $windowSeconds], 429, [
+            $retryAfter = $windowSeconds;
+            return response()->view('errors.rate-limited', [
+                'retryAfter' => $retryAfter,
+                'retryAt' => now()->addSeconds($retryAfter),
+                'retryUrl' => $request->getRequestUri(),
+                'showRecoveryLink' => true,
+            ], 429, [
                 'Retry-After' => (string) $windowSeconds,
             ]);
         }
@@ -192,11 +204,18 @@ class ThreatMonitoring
 
     private function blockedResponse(Request $request, string $reason, ?Carbon $until, ?string $reference = null): Response
     {
-        $retryAfter = $until ? max(1, $until->getTimestamp() - now()->getTimestamp()) : 3600;
+        $retryAfter = $until ? max(1, $until->getTimestamp() - now()->getTimestamp()) : null;
         $this->recordRequest($request, 429);
-        return response()->view('errors.identity-blocked', compact('reason', 'until', 'retryAfter', 'reference'), 429, [
-            'Retry-After' => (string) $retryAfter,
-        ]);
+        $headers = $retryAfter === null ? [] : ['Retry-After' => (string) $retryAfter];
+
+        return response()->view('errors.identity-blocked', [
+            'reason' => $reason,
+            'until' => $until,
+            'retryAfter' => $retryAfter,
+            'retryAt' => $until,
+            'reference' => $reference,
+            'retryUrl' => $request->getRequestUri(),
+        ], 429, $headers);
     }
 
     private function isAdminLoginAttempt(Request $request): bool

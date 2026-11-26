@@ -64,7 +64,9 @@ class IdentityBlocks
                     $deviceId ? $query->orWhere('user_id', $userId) : $query->where('user_id', $userId);
                 }
             })
-            ->latest('starts_at')->get();
+            // When more than one device/account block applies, access is not
+            // safe to restore until the longest active block has expired.
+            ->orderByDesc('blocked_until')->orderByDesc('starts_at')->get();
 
         foreach ($blocks as $block) {
             if (! $this->isAllowlisted($block->scope, $deviceId, $userId, null)) {
