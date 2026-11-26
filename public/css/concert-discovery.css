@@ -380,6 +380,9 @@ body.allocation-page .unifi-map-notice summary:focus-visible{outline:2px solid #
 body.allocation-page .unifi-map-notice p{margin:0;padding:0 11px 10px;color:#b7d8dd;font-size:10px;line-height:1.45}
 body.allocation-page .unifi-arena-map .unifi-zone.standing{fill:#ad5eac}
 body.allocation-page .unifi-arena-map .unifi-zone.general{fill:#567b9f}
+body.allocation-page .unifi-arena-map .unifi-guide-section{pointer-events:none}
+body.allocation-page .unifi-arena-map .unifi-zone.unconfigured{fill:#263747;stroke:#516579;stroke-width:2;opacity:.72;filter:none}
+body.allocation-page .unifi-arena-map .unifi-zone-label.unconfigured-label{fill:#a3b2bd;font-size:16px;letter-spacing:.06em}
 body.allocation-page .unifi-arena-map .legend-swatch.standing{background:#ad5eac}
 body.allocation-page .unifi-arena-map .legend-swatch.general{background:#567b9f}
 body.allocation-page .unifi-category-summary{flex:none;margin:0 0 10px;padding:10px 12px;border:1px solid #2e5878;border-radius:11px;background:#0d2035;color:#d9eef2}

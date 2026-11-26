@@ -83,6 +83,21 @@ class RailwayCatalogSeeder extends Seeder
     {
         return [
             [
+                'title' => 'Coldplay: Music of the Spheres Tour',
+                'short' => 'Coldplay Spheres',
+                'venue' => 'Unifi Arena',
+                'description' => 'A four-tier arena allocation protected by behavioural telemetry and account-level anti-scalping limits.',
+                'image_url' => 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=82',
+                'starts_at' => '2026-11-20 20:00:00',
+                'status' => 'on_sale',
+                'categories' => [
+                    ['name' => 'Ultimate Spheres VIP Experience', 'price' => 1288.00, 'stock' => 150, 'limit' => 4],
+                    ['name' => 'VIP Standing Experience', 'price' => 799.00, 'stock' => 800, 'limit' => 4],
+                    ['name' => 'Category 1 Reserved Seating', 'price' => 499.00, 'stock' => 1500, 'limit' => 8],
+                    ['name' => 'Category 2 General Admission', 'price' => 298.00, 'stock' => 2500, 'limit' => 8],
+                ],
+            ],
+            [
                 'title' => 'BigBang: World Tour 2027',
                 'short' => 'BigBang World Tour',
                 'venue' => 'TM Stadium Nasional',
@@ -130,6 +145,22 @@ class RailwayCatalogSeeder extends Seeder
                 'status' => 'on_sale',
                 'categories' => [
                     ['name' => 'Westlife VIP Lounge', 'price' => 1088.00, 'stock' => 180, 'limit' => 4],
+                    ['name' => 'Category 1 Reserved Seating', 'price' => 499.00, 'stock' => 1500, 'limit' => 8],
+                    ['name' => 'CAT 1 Front Standing', 'price' => 688.00, 'stock' => 1400, 'limit' => 8],
+                    ['name' => 'CAT 3 General Admission', 'price' => 298.00, 'stock' => 3000, 'limit' => 8],
+                ],
+            ],
+            [
+                'title' => 'Dua Lipa: Radical Optimism Asia Tour',
+                'short' => 'Radical Optimism',
+                'venue' => 'Unifi Arena',
+                'description' => 'A live arena tour allocation with secure inventory locking, cumulative purchase limits, and signed e-tickets.',
+                'image_url' => 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=82',
+                'starts_at' => '2026-11-28 20:30:00',
+                'status' => 'on_sale',
+                'categories' => [
+                    ['name' => 'Radical Optimism VIP Lounge', 'price' => 1088.00, 'stock' => 180, 'limit' => 4],
+                    ['name' => 'Category 1 Reserved Seating', 'price' => 499.00, 'stock' => 1500, 'limit' => 8],
                     ['name' => 'CAT 1 Front Standing', 'price' => 688.00, 'stock' => 1400, 'limit' => 8],
                     ['name' => 'CAT 3 General Admission', 'price' => 298.00, 'stock' => 3000, 'limit' => 8],
                 ],

@@ -159,7 +159,7 @@ class CatalogExperienceTest extends TestCase
             ->assertDontSee('data-map-section-label="416"', false);
     }
 
-    public function test_configured_unifi_map_renders_only_configured_areas(): void
+    public function test_configured_unifi_map_keeps_unconfigured_guide_sections_non_sellable(): void
     {
         $user = User::factory()->create();
         $venue = Venue::create(['name' => 'Unifi Arena', 'location' => 'Kuala Lumpur']);
@@ -197,7 +197,7 @@ class CatalogExperienceTest extends TestCase
         $this->actingAs($user)->get(route('items.show', $item))
             ->assertOk()
             ->assertSee('FYP demo seating guide')
-            ->assertSee('Only configured event areas are shown')
+            ->assertSee('Configured areas are interactive')
             ->assertSee('data-map-section-label="A1"', false)
             ->assertSee('data-map-section-category="Radical Optimism VIP Lounge"', false)
             ->assertSee('data-map-section-label="CAT 1 Front Standing Zone"', false)
@@ -205,7 +205,12 @@ class CatalogExperienceTest extends TestCase
             ->assertSee('data-map-section-label="CAT 3 General Admission Zone"', false)
             ->assertSee('data-map-section-category="CAT 3 General Admission"', false)
             ->assertSee('data-selection-location="Choose a section · A1, A2"', false)
-            ->assertDontSee('data-map-section-label="419"', false)
-            ->assertDontSee('data-map-section-label="401"', false);
+            ->assertSee('Section 401 · not configured for this event')
+            ->assertSee('Section 402 · not configured for this event')
+            ->assertSee('Section 403 · not configured for this event')
+            ->assertSee('class="unifi-zone unconfigured"', false)
+            ->assertDontSee('data-map-section-label="401"', false)
+            ->assertDontSee('data-map-section-label="402"', false)
+            ->assertDontSee('data-map-section-label="403"', false);
     }
 }

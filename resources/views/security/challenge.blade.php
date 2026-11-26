@@ -16,10 +16,21 @@
              data-expires-at="{{ $challenge->expires_at->toIso8601String() }}"
              data-hold-expires-at="{{ $hold->expires_at->toIso8601String() }}"
              data-pending-url="{{ route('pending.index') }}"></div>
-        <div id="challenge-game" class="challenge-game" aria-label="Drag the VIP pass into the scanner"></div>
-        <div id="challenge-status" class="challenge-status" role="status">Drag the pass into the scanner before this attempt expires.</div>
+        <div id="challenge-game" class="challenge-game" role="application" aria-label="Move the VIP pass into the scanner"></div>
+        <div id="challenge-accessible-controls" class="challenge-accessible-controls" aria-label="Alternative challenge controls">
+            <p class="challenge-control-help"><strong>Touch:</strong> press and hold the pass, then drag it into the scanner. If dragging is difficult, use the movement controls below. You must still move the pass and verify its position.</p>
+            <div class="challenge-movement-controls" role="group" aria-label="Move the VIP pass">
+                <button type="button" class="challenge-move" data-challenge-move="up" aria-label="Move pass up">↑</button>
+                <button type="button" class="challenge-move" data-challenge-move="left" aria-label="Move pass left">←</button>
+                <button type="button" class="challenge-move" data-challenge-move="down" aria-label="Move pass down">↓</button>
+                <button type="button" class="challenge-move" data-challenge-move="right" aria-label="Move pass right">→</button>
+            </div>
+            <button type="button" id="challenge-verify-position" class="button accent challenge-verify-position" disabled>Verify current pass position</button>
+            <p id="challenge-control-status" class="challenge-control-status" role="status">Use the arrows with touch or keyboard, then verify when the pass is inside the scanner.</p>
+        </div>
+        <div id="challenge-status" class="challenge-status" role="status" aria-live="polite">Drag the pass into the scanner before this attempt expires.</div>
         <p class="challenge-countdown"><span>Verification attempt <strong id="challenge-timer">--:--</strong></span><span>Ticket hold <strong id="hold-timer">--:--</strong></span></p>
-        <p class="challenge-exit"><a href="{{ route('pending.index') }}">Back to pending tickets</a></p>
+        <p class="challenge-exit"><a href="{{ route('pending.index') }}">Back to pending tickets</a> <a id="challenge-retry-link" href="{{ route('pending.index') }}" hidden>Retry verification</a></p>
         <noscript><div class="alert danger">JavaScript is required for this demonstration challenge.</div></noscript>
     </section>
 </div>

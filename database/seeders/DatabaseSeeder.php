@@ -139,6 +139,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'on_sale',
                 'categories' => [
                     ['name' => 'Westlife VIP Lounge', 'price' => 1088.00, 'stock' => 180, 'limit' => 4],
+                    ['name' => 'Category 1 Reserved Seating', 'price' => 499.00, 'stock' => 1500, 'limit' => 8],
                     ['name' => 'CAT 1 Front Standing', 'price' => 688.00, 'stock' => 1400, 'limit' => 8],
                     ['name' => 'CAT 3 General Admission', 'price' => 298.00, 'stock' => 3000, 'limit' => 8],
                 ],
@@ -153,6 +154,7 @@ class DatabaseSeeder extends Seeder
                 'status' => 'on_sale',
                 'categories' => [
                     ['name' => 'Radical Optimism VIP Lounge', 'price' => 1088.00, 'stock' => 180, 'limit' => 4],
+                    ['name' => 'Category 1 Reserved Seating', 'price' => 499.00, 'stock' => 1500, 'limit' => 8],
                     ['name' => 'CAT 1 Front Standing', 'price' => 688.00, 'stock' => 1400, 'limit' => 8],
                     ['name' => 'CAT 3 General Admission', 'price' => 298.00, 'stock' => 3000, 'limit' => 8],
                 ],

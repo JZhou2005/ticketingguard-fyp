@@ -77,6 +77,11 @@
             ];
         }
     }
+    $configuredSectionLabels = collect($verifiedZones)->pluck('label')->all();
+    $illustrativeGuideSections = collect(['401', '402', '403'])
+        ->reject(fn (string $label): bool => in_array($label, $configuredSectionLabels, true))
+        ->map(fn (string $label): array => $sectionSlots[$label])
+        ->values();
     $zones = [];
     $centreZones = [];
     $namedZones = collect([
@@ -132,7 +137,7 @@
             <p>The numbered labels are visual category filters only. They do not guarantee the exact section, row, seat, entrance, or sightline. To make this map real, configure verified category-to-section ownership, row/seat inventory, and the event’s standing or general-admission zones.</p>
         </details>
     @else
-        <div class="national-map-data-notice verified" role="note"><strong>FYP demo seating guide</strong><span>Only configured event areas are shown. Replace this schematic with the organiser's official plan before production.</span></div>
+        <div class="national-map-data-notice verified" role="note"><strong>FYP demo seating guide</strong><span>Configured areas are interactive. Grey 401–403 sections are illustrative only when this event has no matching inventory.</span></div>
     @endif
 
     <div class="unifi-map-canvas">
@@ -146,6 +151,14 @@
                 <text class="unifi-stage-label" x="500" y="90" text-anchor="middle">STAGE</text>
                 <rect class="unifi-floor-core" x="292" y="172" width="416" height="274" rx="28" />
                 <text class="unifi-floor-label" x="500" y="382" text-anchor="middle">FLOOR / EVENT AREA</text>
+
+                @foreach($illustrativeGuideSections as $guideSection)
+                    <g class="unifi-guide-section unconfigured" role="group" aria-label="Section {{ $guideSection['label'] }}, not configured for this event">
+                        <title>Section {{ $guideSection['label'] }} · not configured for this event</title>
+                        <rect class="unifi-zone unconfigured" x="{{ $guideSection['x'] }}" y="{{ $guideSection['y'] }}" width="{{ $guideSection['w'] }}" height="{{ $guideSection['h'] }}" rx="8" />
+                        <text class="unifi-zone-label unconfigured-label" x="{{ $guideSection['x'] + ($guideSection['w'] / 2) }}" y="{{ $guideSection['y'] + ($guideSection['h'] / 2) + 6 }}" text-anchor="middle">{{ $guideSection['label'] }}</text>
+                    </g>
+                @endforeach
 
                 @foreach($zones as $zone)
                     {!! $renderZone($zone) !!}
@@ -193,6 +206,6 @@
     @if(! $hasVerifiedUnifiMap)
         <p class="stadium-map-disclaimer">Illustrative labels A/B/C, 300-level, and 400-level are visual filters only. Exact Unifi section, row, seat, sightline, entrance, and venue-perk data must be configured before the system can promise a precise location.</p>
     @else
-        <p class="stadium-map-disclaimer">The configured event mapping and seat inventory remain the source of truth for checkout. This drawing is only a simple FYP seating guide.</p>
+        <p class="stadium-map-disclaimer">The configured event mapping and seat inventory remain the source of truth for checkout. Grey numbered sections are guide positions only and cannot be selected unless this event has verified inventory for them.</p>
     @endif
 </div>

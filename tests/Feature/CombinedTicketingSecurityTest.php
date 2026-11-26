@@ -99,6 +99,22 @@ class CombinedTicketingSecurityTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_challenge_page_exposes_touch_and_keyboard_friendly_controls(): void
+    {
+        [$user] = $this->cartWithOneTicket();
+
+        $this->actingAs($user)->post('/checkout', ['demo_challenge' => '1']);
+        $challenge = SecurityChallenge::firstOrFail();
+
+        $this->get(route('security.challenge.show', $challenge))
+            ->assertOk()
+            ->assertSee('challenge-accessible-controls', false)
+            ->assertSee('Move pass up', false)
+            ->assertSee('Verify current pass position', false)
+            ->assertSee('Retry verification', false)
+            ->assertSee('data-challenge-move="up"', false);
+    }
+
     private function cartWithOneTicket(): array
     {
         $user = User::factory()->create();

@@ -49,12 +49,14 @@ class DemoVenueSeatSeeder extends Seeder
 
         $this->configure('Westlife Live in Kuala Lumpur', [
             ['name' => 'Westlife VIP Lounge', 'sections' => $this->sections(['A1', 'A2', 'A3'], 2, 30), 'fee' => 25.00],
+            ['name' => 'Category 1 Reserved Seating', 'sections' => $this->sections(['401', '402', '403'], 10, 50), 'fee' => 25.00],
             ['name' => 'CAT 1 Front Standing', 'zone' => 'CAT 1 Front Standing Zone'],
             ['name' => 'CAT 3 General Admission', 'zone' => 'CAT 3 General Admission Zone'],
         ]);
 
         $this->configure('Dua Lipa: Radical Optimism Asia Tour', [
             ['name' => 'Radical Optimism VIP Lounge', 'sections' => $this->sections(['A1', 'A2', 'A3'], 2, 30), 'fee' => 25.00],
+            ['name' => 'Category 1 Reserved Seating', 'sections' => $this->sections(['401', '402', '403'], 10, 50), 'fee' => 25.00],
             ['name' => 'CAT 1 Front Standing', 'zone' => 'CAT 1 Front Standing Zone'],
             ['name' => 'CAT 3 General Admission', 'zone' => 'CAT 3 General Admission Zone'],
         ]);
